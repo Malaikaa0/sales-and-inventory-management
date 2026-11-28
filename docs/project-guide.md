@@ -148,7 +148,7 @@ Our tests go in `tests/team/`. Upstream tests earn no marks.
 | Setup, seed and reset instructions | Done, checked on a fresh clone |
 | Unit tests | 222 pass (`tests/team/unit`) |
 | In-scope coverage ([scope](scope.md#unit-coverage-scope)) | Statements 100%, branches 100% |
-| Whole-project coverage | 71.6% combined |
+| Whole-project coverage | 71.8% combined |
 | SonarQube | [sonar-triage.md](sonar-triage.md); screenshots not taken |
 | Control flow graphs | [cfg-complexity.md](cfg-complexity.md), to be checked against the code |
 | MCC, MC/DC and decision tables | [mcc-mcdc.md](mcc-mcdc.md) |
