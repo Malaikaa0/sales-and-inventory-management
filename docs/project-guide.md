@@ -152,7 +152,7 @@ Our tests go in `tests/team/`. Upstream tests earn no marks.
 | SonarQube | [sonar-triage.md](sonar-triage.md); screenshots not taken |
 | Control flow graphs | [cfg-complexity.md](cfg-complexity.md), to be checked against the code |
 | MCC, MC/DC and decision tables | [mcc-mcdc.md](mcc-mcdc.md) |
-| `docs/scope.md` | Draft, not yet agreed by the team |
+| `docs/scope.md` | Agreed by all three members on 29 Nov 2026; repository registered in the shared sheet |
 | OpenAPI spec and EP/BVA generator | Done: [openapi.yaml](../openapi/openapi.yaml) validates; [generate.py](../tools/generator/generate.py) gives 111 deterministic cases |
 | Regeneration demo (quantity max 500, tax max 50) | Done on branch `area2-Rehan-regen`: `reports/api/regen-diff.txt`, `run-regen.txt` |
 | API and integration tests | Done: 143 tests in [tests/team/api](../tests/team/api), 137 pass, 6 fail on defects ([run](../reports/api/run-baseline.txt)) |
@@ -172,7 +172,7 @@ Marks are the group marks from the rubric. The 20 viva marks are individual.
 ### Member 1 (Malaika): static analysis, white-box, mutation, CI (34 marks)
 
 - [x] Baseline and project setup
-- [ ] Scope document: two workflows, at least 8 requirements (3 or more per workflow), 4 business rules, 2 roles (drafted, to be agreed)
+- [x] Scope document: two workflows, at least 8 requirements (3 or more per workflow), 4 business rules, 2 roles (agreed 29 Nov; finalised by Member 2 on behalf of Member 1)
 - [x] Unit tests: in-scope statement and branch coverage 100%
 - [x] MCC table and MC/DC pairs for the critical module
 - [x] SonarQube metrics, control flow graph and cyclomatic complexity. Screenshots are in [reports/sonar/screenshots](../reports/sonar/screenshots/README.md). CFG and V(G) were checked against the code (6 and 19 confirmed, line numbers now +2) by **Member 2 on behalf of Member 1**, 28 Nov; see [cfg-complexity.md](cfg-complexity.md)

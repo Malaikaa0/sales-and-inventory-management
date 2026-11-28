@@ -1,6 +1,6 @@
 # Scope
 
-**Status: draft.** Written from the source code and README. The team has not yet agreed it, and it is not recorded here as registered in the shared sheet.
+**Status: agreed by all three members on 29 Nov 2026. Repository registered in the shared sheet (instructor-approved change to munuhee/sales-and-inventory-management).** Written from the source code and README by Member 1; status finalised by Member 2 on behalf of Member 1.
 
 ## System under test
 
