@@ -81,6 +81,8 @@ A red check only informs. The merge is blocked by the branch protection rule on 
 
 The rule as read through the GitHub API on 2026-11-28: pull request required; the four checks required; branch must be up to date; no bypass, including for administrators; no force pushes or deletion; **no approvals required**. An approval requirement of 1 was set first and then removed.
 
+Branch protection on `main` is enabled (confirmed protected via the GitHub API on 29 Nov; settings read by Member 1 via the API on 28 Nov: 4 required checks, PR required, no approvals, no bypass, force pushes blocked). Current-settings screenshot not available because Member 1 was in hospital; [rule-with-approvals-earlier.png](../reports/ci/rule-with-approvals-earlier.png) shows an earlier version.
+
 To set it up: **Settings > Branches > Add branch ruleset** (or classic protection rule) for `main`:
 
 1. Require a pull request before merging. Leave **Require approvals** off.
