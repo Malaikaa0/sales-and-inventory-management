@@ -7,7 +7,7 @@
 | Secondary actors | Cashier (`Operative` role, denied in E1); Customer (loyalty points reversed) |
 | Linked requirements | FR6, FR7, FR8, FR9, FR10, BR4 |
 | Shared records | `Sale` (status -> `Voided`), `Item.quantity` (increases), `Customer.loyalty_points` & `LoyaltyTransaction` (reversed) |
-| Automation | Automated in Playwright: `tests/team/e2e/test_e2e_workflows.py` |
+| Automation | Automated in Playwright: [tests/team/e2e/test_e2e_workflows.py](../../tests/team/e2e/test_e2e_workflows.py) (every flow mapped below) |
 
 ## Preconditions
 
@@ -44,3 +44,14 @@ A customer returns an order or a manager identifies an erroneously recorded sale
 
 - **Success:** `Sale.status` is `Voided` (`V`) with `voided_at`, `voided_by`, and `void_reason` saved; `Item.quantity` is restored; loyalty points are reversed safely (`>= 0`).
 - **Failure (E1–E3):** Sale state, stock quantities, and loyalty balance remain unchanged.
+
+## Playwright Automation Mapping
+
+| Flow | Automated Playwright Test (`tests/team/e2e/test_e2e_workflows.py`) |
+| --- | --- |
+| Main + A3 (keyboard void confirmation) | `test_uc_m3_2_main_a3_keyboard_and_e3_repeat_void` |
+| A1 (manager cancels on confirmation page) | `test_uc_m3_2_a1_manager_cancels_void` |
+| A2 (earned points already spent clamped at 0) | `test_uc_m3_2_a2_void_clamps_points_when_already_spent` |
+| E1 (cashier forbidden 403) | `test_uc_m3_2_e1_cashier_forbidden_403` |
+| E2 (blank/whitespace reason rejected) | `test_uc_m3_2_e2_blank_reason_rejected` |
+| E3 (already voided sale rejected) | `test_uc_m3_2_main_a3_keyboard_and_e3_repeat_void` |

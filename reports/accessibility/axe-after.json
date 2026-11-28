@@ -123,12 +123,34 @@
       }
     ]
   },
+  "void-sale": {
+    "url": "/transactions/sale/115/void/",
+    "violations_count": 0,
+    "passes_count": 29,
+    "incomplete_count": 0,
+    "violations": []
+  },
   "sales-list": {
     "url": "/transactions/sales/",
-    "violations_count": 1,
+    "violations_count": 2,
     "passes_count": 38,
     "incomplete_count": 1,
     "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": [
+          {
+            "target": [
+              ".export-format"
+            ],
+            "html": "<span class=\"export-format\">XLSX</span>",
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #738178, background color: #f7f9f7, font size: 7.3pt (9.76px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
       {
         "id": "empty-table-header",
         "impact": "minor",

@@ -1,10 +1,16 @@
 """
-Wrapper to run `k6 run tests/team/perf/load_test.js` against an isolated seeded
-InventoryMS server and save summary evidence under `reports/perf/`.
+Run k6 steady-state load tests against an isolated seeded InventoryMS server:
+  - 1 VU, 65s (Run 1 & Run 2)
+  - 5 VUs, 65s (Run 1 & Run 2)
+
+Saves raw k6 stdout/stderr logs, per-run JSON summaries, and an aggregated
+comparison table at `reports/perf/k6-runs-summary.json`.
 """
+import json
 import os
 import shutil
 import socket
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -13,6 +19,13 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 REPORTS_DIR = BASE_DIR / "reports" / "perf"
+
+RUNS = [
+    {"name": "1vu-run1", "vus": 1, "duration": "65s"},
+    {"name": "1vu-run2", "vus": 1, "duration": "65s"},
+    {"name": "5vu-run1", "vus": 5, "duration": "65s"},
+    {"name": "5vu-run2", "vus": 5, "duration": "65s"},
+]
 
 
 def _free_port():
@@ -41,10 +54,9 @@ def main():
     subprocess.run([py, "manage.py", "migrate", "--noinput"], cwd=BASE_DIR, env=env, check=True)
     subprocess.run([py, "manage.py", "seed_demo"], cwd=BASE_DIR, env=env, check=True)
 
-    # Ensure target item has ample stock so load iterations don't deplete it
-    import sqlite3
+    # Set ample stock so all 4 steady-state runs operate on identical data without stock depletion
     conn = sqlite3.connect(db_path)
-    conn.execute("UPDATE store_item SET quantity = 5000 WHERE quantity > 0")
+    conn.execute("UPDATE store_item SET quantity = 50000 WHERE quantity > 0")
     conn.commit()
     conn.close()
 
@@ -55,6 +67,8 @@ def main():
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )
+    all_summaries = []
+    overall_rc = 0
     try:
         deadline = time.time() + 20
         while time.time() < deadline:
@@ -64,27 +78,57 @@ def main():
             except OSError:
                 time.sleep(0.25)
 
-        summary_json = REPORTS_DIR / "k6-summary.json"
-        output_txt = REPORTS_DIR / "k6-output.txt"
-        res = subprocess.run(
-            [
-                k6_exe,
-                "run",
-                "--env",
-                f"BASE_URL={base_url}",
-                "--summary-export",
-                str(summary_json),
-                str(BASE_DIR / "tests" / "team" / "perf" / "load_test.js"),
-            ],
-            cwd=BASE_DIR,
-            capture_output=True,
-            text=True,
+        for cfg in RUNS:
+            summary_json = REPORTS_DIR / f"k6-{cfg['name']}-summary.json"
+            output_txt = REPORTS_DIR / f"k6-{cfg['name']}.txt"
+            res = subprocess.run(
+                [
+                    k6_exe,
+                    "run",
+                    "--env",
+                    f"BASE_URL={base_url}",
+                    "--env",
+                    f"VUS={cfg['vus']}",
+                    "--env",
+                    f"DURATION={cfg['duration']}",
+                    "--summary-export",
+                    str(summary_json),
+                    str(BASE_DIR / "tests" / "team" / "perf" / "load_test.js"),
+                ],
+                cwd=BASE_DIR,
+                capture_output=True,
+                text=True,
+            )
+            output_txt.write_text((res.stdout or "") + "\n" + (res.stderr or ""), encoding="utf-8")
+            if res.returncode != 0:
+                overall_rc = res.returncode
+
+            data = json.loads(summary_json.read_text(encoding="utf-8"))
+            metrics = data.get("metrics", {})
+            dur = metrics.get("http_req_duration", {})
+            reqs = metrics.get("http_reqs", {})
+            failed = metrics.get("http_req_failed", {})
+            checks = metrics.get("checks", {})
+
+            row = {
+                "run": cfg["name"],
+                "vus": cfg["vus"],
+                "duration": cfg["duration"],
+                "total_reqs": reqs.get("count", 0),
+                "rps": round(reqs.get("rate", 0.0), 2),
+                "avg_ms": round(dur.get("avg", 0.0), 2),
+                "p95_ms": round(dur.get("p(95)", 0.0), 2),
+                "fail_pct": round(failed.get("value", 0.0) * 100, 2),
+                "checks_pass_pct": round(checks.get("value", 0.0) * 100, 2),
+                "exit_code": res.returncode,
+            }
+            all_summaries.append(row)
+            print(json.dumps(row))
+
+        (REPORTS_DIR / "k6-runs-summary.json").write_text(
+            json.dumps(all_summaries, indent=2), encoding="utf-8"
         )
-        output_txt.write_text((res.stdout or "") + "\n" + (res.stderr or ""), encoding="utf-8")
-        print(res.stdout)
-        if res.stderr:
-            print(res.stderr, file=sys.stderr)
-        sys.exit(res.returncode)
+        sys.exit(overall_rc)
     finally:
         proc.terminate()
         try:

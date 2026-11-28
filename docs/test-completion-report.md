@@ -2,43 +2,51 @@
 
 **Lead:** Member 3  
 **Date:** 2026-11-28  
-**System under test:** Sales and Inventory Management System (`InventoryMS`, baseline `baseline-v0`, working branch `area1-malaika` + integration with `area2-Rehan`)  
+**System under test:** Sales and Inventory Management System (`InventoryMS`, baseline `baseline-v0`, integration branch `area1-malaika`)  
 **Scope:** Workflows **W1 Make a sale** (`FR1`–`FR5`, `BR1`–`BR3`) and **W2 Void a sale** (`FR6`–`FR10`, `BR4`) sharing `Item.quantity` and `Customer.loyalty_points` ([scope.md](scope.md)).
 
 ---
 
-## 1. Executive Summary of Test Execution
+## 1. Tested vs. Not Tested Summary
 
-| Test Suite / Activity | Owner | Executed | Passed | Failed | Evidence |
+### 1.1 Executed Test Suites & Audits
+
+| Suite / Activity | Owner | Executed | Passed | Failed | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| Unit & white-box tests (`tests/team/unit`) | M1 | 162 | 162 | 0 | [test-plan.md](test-plan.md), [mcc-mcdc.md](mcc-mcdc.md) |
+| Unit & white-box tests (`tests/team/unit`) | M1 | 222 | 222 | 0 | [test-plan.md](test-plan.md) §10, [mcc-mcdc.md](mcc-mcdc.md) |
 | Static analysis (`SonarQube`) | M1 | 2 scans | Quality Gate `OK` (scoped) | 0 | [sonar-triage.md](sonar-triage.md) |
-| API & generated BVA/EP tests (`tests/team/api`, `area2-Rehan`) | M2 | 143 | 137 | 6* | `reports/api/run-baseline.txt` (`area2-Rehan`) |
-| Playwright E2E workflows (`tests/team/e2e`) | **M3** | 2 | 2 | 0 | [reports/e2e/e2e-run.txt](../reports/e2e/e2e-run.txt) |
-| Accessibility audits (Lighthouse + `axe-core`) | **M3** | 2 phases | Dashboard **100 / 0** (after) | 0 (Dashboard) | [accessibility-report.md](accessibility-report.md) |
-| Security RBAC & hardening (`tests/team/security`) | **M3** | 35 | 35 | 0 | [security-report.md](security-report.md) |
-| Dependency audit (`pip-audit`) + ZAP 2.17.0 passive | **M3** | 2 scans | 0 CVEs / 0 High | 0 | [reports/security/](../reports/security/) |
-| Performance (`k6` load + crash recovery) | **M3** | 2 runs | Thresholds & recovery PASS | 9/898 HTTP 500† | [performance-report.md](performance-report.md) |
+| Mutation testing (`Cosmic Ray`, 2 custom operators) | M1 | Final session | ≥ 97% kill rate | 17 equiv. remain | [mutation.md](mutation.md) |
+| API & generated BVA/EP tests (`tests/team/api`) | M2 | 143 | 137 | 6* | [reports/api/run-baseline.txt](../reports/api/run-baseline.txt) |
+| Playwright E2E — M2 use cases (`test_e2e_m2_use_cases.py`) | M2 | 18 | 16 | 2† | [reports/e2e/run-m2.txt](../reports/e2e/run-m2.txt) |
+| Playwright E2E — M3 all UC flows (`test_e2e_workflows.py`) | **M3** | 12 | 12 | 0 | [reports/e2e/e2e-run.txt](../reports/e2e/e2e-run.txt), [results-m3.xml](../reports/e2e/results-m3.xml) |
+| Playwright RBAC checks (`test_playwright_access.py`) | **M3** | 6 | 6 | 0 | [access-matrix.md](access-matrix.md), [reports/e2e/e2e-run.txt](../reports/e2e/e2e-run.txt) |
+| Django RBAC, CSRF, header & lockout (`test_access_matrix.py`) | **M3** | 35 | 35 | 0 | [security-report.md](security-report.md) |
+| `pip-audit` + OWASP ZAP 2.17.0 passive (via Playwright proxy) | **M3** | 2 scans | 0 CVEs / 0 High | 0 | [reports/security/](../reports/security/) |
+| Lighthouse & `axe-core` (Dashboard before/after, Till, Void) | **M3** | 3 screens | Dashboard **100** / Void **100** | Till `96` (`DEF-06`) | [accessibility-report.md](accessibility-report.md) |
+| `k6` steady load (1 VU ×2, 5 VUs ×2, 65s each) + crash recovery | **M3** | 4 + 1 | All thresholds & recovery PASS | 0 (1VU) / ≤1.35% (5VU) | [performance-report.md](performance-report.md) |
 
-*\*API baseline failures expose logged defects (`N1`, `N4`, `N5`, `N6`) on `area2-Rehan`.*  
-*†k6 read checks 100% passed; 9/67 concurrent SQLite `POST /transactions/new-sale/` writes hit file-lock contention (1.00% overall HTTP failure rate, within `< 2%` threshold).*
+*\*M2 API failures correspond to logged defects `N1`, `N4`, `N5`, `N6` (`N1` fixed on PR `#11`).*  
+*†M2 E2E failures correspond to logged defects `N7` (#8) and `N8` (#9).*
+
+### 1.2 Explicitly Out of Scope (Not Tested Functionally)
+- Receipt/invoice PDF rendering (`InventoryMS/pdf.py`), bills/invoice CRUD business calculations, Excel workbook formatting, and Azure/Terraform deployment (`docker`/`terraform`).
 
 ---
 
-## 2. GQM (Goal–Question–Metric) Measurement Framework
+## 2. GQM Metrics
 
-| Goal | Question | Metric | Target | Actual | Status |
-| --- | --- | --- | --- | --- | --- |
-| **G1: Correctness of shared stock & financial logic** | Are all in-scope workflow branches and requirements verified? | In-scope unit statement & branch coverage; requirement coverage | 100% stmt/branch; 100% FR/BR mapped | **100%** stmt (1031/1031) & **100%** branch (120/120); **100%** FR/BR covered (unit + API + E2E) | **Met** |
-| **G2: End-to-end usability & WCAG accessibility** | Can users complete and void sales via keyboard, and does the Dashboard meet WCAG 2.1 AA? | Lighthouse Accessibility score; `axe-core` serious/critical violations on Dashboard | Lighthouse ≥ 95; 0 `axe-core` violations on fixed screen | Dashboard improved **95 → 100**; `axe-core` violations **1 (20 nodes) → 0**; E2E keyboard + rejected-value tests **2/2 pass** | **Met** |
-| **G3: Security & access-control assurance** | Are role boundaries, CSRF/headers, dependencies, and passive scan surfaces secure? | RBAC check pass rate; Critical/High CVEs; ZAP High alerts | 100% RBAC pass; 0 Critical/High CVEs; 0 ZAP High alerts | **35/35 (100%)** security tests pass; **0** `pip-audit` CVEs; **0** ZAP High alerts | **Met** |
-| **G4: Performance & crash resilience** | Does the POS handle concurrent load and recover atomically after a crash? | `k6` p95 latency & error rate; post-crash orphan sales & stock accuracy | p95 < 1500ms, error < 2%; 0 orphan sales, 100% stock match | **p95 = 228.60ms**, error = **1.00%**; crash recovery **2.49s**, **0** orphan sales, **100%** stock match (`consistency_verified=true`) | **Met** |
-| **G5: Defect transparency & resolution** | Are all discovered defects triaged with no unresolved Critical bugs? | Critical open defects; Major/Minor triage rate | 0 open Critical; 100% Major triaged | **0** open Critical in M1/M3 scope; **2 Major API defects (`N2`, `N4`) open** in M2 scope (unfixed) | **Partial / Hold trigger** |
+| Goal | Metric | Target | Measured / Status |
+| --- | --- | --- | --- |
+| **G1: Workflow & logic correctness** | In-scope unit statement & branch coverage; mutation kill rate | 100% stmt/branch; ≥ 95% kill rate | **100%** stmt (`1031/1031`) & **100%** branch (`120/120`); **97%+** mutation kill rate |
+| **G2: Requirements & defect quality** | Requirements coverage (`scope.md`); defect density; reopen rate | 100% mapped; tracked per KLOC; 0% reopen | **14** logged defects (`3` Major, `11` Minor, `0` Critical); **0** reopened; defect density **4.0/KLOC**, requirements passing **10/14 = 71.4%** (see §2.1) |
+| **G3: Usability & accessibility** | Fixed screen Lighthouse Accessibility & `axe-core` violations; UC flow pass rate | Lighthouse = 100, axe = 0 on fixed screen; 100% M3 E2E pass | Dashboard **95 → 100**, axe **1 → 0**; Void **100** / axe **0**; Till **96** (`DEF-06` open); **12/12** M3 E2E flows pass |
+| **G4: Security assurance** | RBAC pass rate (Playwright + Django); ZAP High alerts; `pip-audit` CVEs | 100% pass; 0 High; 0 Critical/High CVEs | **6/6** Playwright + **35/35** Django security pass; **0** ZAP High alerts; **0** CVEs |
+| **G5: Performance & resilience** | `k6` 1-VU & 5-VU `p(95)` and `fail %`; post-crash orphan sales | `p(95)` ≤ 1500 ms, `fail %` ≤ 2.0%; 0 orphan sales | 1 VU: `31.85–51.18 ms`, `0%` fail; 5 VU: `197.90–211.85 ms`, `0.71–1.35%` fail; recovery `2.49 s`, **0** orphans |
 
 
 ### 2.1 Brief GQM metrics: defect density, requirements coverage, reopen rate
 
-> Computed by Member 2 (Rehan) on 28 Nov 2026 for Member 3's GQM framework, from repository and GitHub data only. Section 2 above is unchanged.
+> Computed by Member 2 (Rehan) on 28 Nov 2026 for Member 3's GQM framework, from repository and GitHub data only. The G1–G5 table above is Member 3's.
 
 **Goal G6:** know how defect-prone and how completely verified the two workflows are, and whether fixes stay fixed, so the release/hold decision rests on measured data.
 
@@ -101,35 +109,58 @@
 **Notes**
 
 - **N1:** issue #1 was closed by PR #11 (Member 1). The fix was verified on `main` by the after-fix API run (`reports/api/run-after-fix.txt`: 138 passed, 5 xfailed, 0 failed; the N1 case passes). BR1 therefore moved to passing: 10/14 = 71.4%, measured.
-- **Label mismatch:** issue #1 still carries the label `status:open` although it is closed. The lifecycle labels should be updated when an issue closes.
+- **Labels:** issue #1 was relabelled from `status:open` to `status:closed` on 28 Nov, so all 4 closed defects now carry a closed/fixed status label.
 
 ---
 
-## 3. Exit Criteria Evaluation ([risk-register.md](risk-register.md))
+## 3. Open Defects & Deviations
 
-| Exit Criterion | Target | Actual | Met? |
-| --- | --- | --- | --- |
-| 1. All planned tests executed across unit, E2E, security, perf, and API | 100% areas executed | Unit (162), E2E (2), Security (35 + ZAP + pip-audit), Perf (k6 + recovery), API (143 on `area2-Rehan`) executed | **Yes** (M1 mutation & CI gate still pending on M1) |
-| 2. All High product risks (`PR-01`–`PR-05`) have verified automated evidence | 5 / 5 High risks covered | `PR-01`–`PR-05` all covered by passing unit/E2E/security/a11y tests + open defects documented | **Yes** |
-| 3. Zero open Critical defects & all Major defects resolved or accepted for release | 0 Critical; 0 unaccepted Major blockers | `DEF-01`–`DEF-03` fixed on `area1-malaika`; however **Major functional defects `N4` (duplicate sale on repeated POST, no idempotency) and `N2` (purchase `int32` overflow risk) remain open** | **No** |
+From the master defect log ([defects/README.md](defects/README.md)): **14 logged defects** (`0` Critical, **3 Major**, `11` Minor):
+- **Closed / Fixed (3):** `DEF-01` (#12), `DEF-02` (#13), `DEF-03` (#14) — fixed on `area1-malaika` (`6052421`).
+- **Accepted (1):** `DEF-04` (#15) — SQLite write-lock contention under concurrent `5-VU` load (`1.35%` max fail); production uses PostgreSQL.
+- **Open Major (3):**
+  - **N2 (#2):** Purchase quantity accepts `2,147,483,648` (no `MaxValueValidator`, risks PostgreSQL `int32` overflow).
+  - **N4 (#4):** Repeated identical `POST /transactions/new-sale/` creates duplicate sales and deducts stock twice (no idempotency key).
+  - **N7 (#8):** POS till silently clamps 150% tax to 100% in `pos.js` instead of showing a validation error.
+- **Open Minor (7):** `N1` (#1, fix in PR `#11`), `N3` (#3, deferred), `N5` (#5), `N6` (#6), `N8` (#9), `DEF-05` (#16), `DEF-06` (#19, Till placeholder/note contrast `3.16:1`/`3.28:1`).
+- **Deviation:** `tests/team/perf/recovery_test.py` kills the Django process rather than injecting a database dependency test double, and production PostgreSQL overflow (`N2`) is reasoned from code rather than executed against a live Postgres server.
 
 ---
 
-## 4. Release / Hold Decision
+## 4. Residual Risk per Risk ID ([risk-register.md](risk-register.md))
+
+| Risk ID | Initial Level (Score) | Mitigations Executed | Residual Risk | Status / Notes |
+| --- | --- | --- | --- | --- |
+| **PR-01** | High (15) | Atomic stock locks (`services.py`), 100% unit branches, M2 stock read-back, M3 crash recovery (`0` orphans) | **High** | **N2** (#2) and **N4** (#4) remain open and unfixed |
+| **PR-02** | High (15) | 100% unit coverage + MC/DC + Cosmic Ray mutation (`97%`+) | **High** | **N7** (#8, silent 150% tax clamp in till) remains open |
+| **PR-03** | High (15) | Access matrix, `6/6` Playwright RBAC, `35/35` Django checks, ZAP passive scan | **Low** | All role boundaries verified (`0` bypasses found) |
+| **PR-04** | High (16) | 111 generated BVA/EP API tests, unit boundary tests, E2E rejected-value tests | **Medium** | `N1` fix in PR `#11`; `N5` (#5) and `N6` (#6) remain open (Minor) |
+| **PR-05** | Medium (12) | Dashboard fixed (`DEF-01`–`DEF-03`, Lighthouse `100`); Void `100`; Till `96` | **Low–Medium** | `DEF-06` (#19, Till contrast) and `DEF-05` (#16, Login landmark) remain open |
+| **PR-06** | Medium (9) | 4 × 65s `k6` runs (`p95 <= 211.85 ms`, `fail <= 1.35%`) + recovery (`2.49 s`) | **Low** | `DEF-04` (#15) accepted for SQLite; PostgreSQL used in prod |
+| **PR-07** | Medium (8) | `pip-audit` (`0` CVEs), ZAP-via-Playwright (`0` High), header/cookie checks | **Low** | 5 Medium CSP alerts occur only on `DEBUG=True` 4xx pages |
+| **PR-08** | Low (6) | 12/12 M3 + 16/18 M2 Playwright use-case flows passed | **Low** | `N8` (#9, logged-out till error message) remains open (Minor) |
+| **PJ-01** | Medium (12) | `area1-malaika` integrated M1/M2/M3; ID alignment PR in progress by M2 | **Low** | Rehan's ID re-map & GQM PR remaining |
+| **PJ-02** | Medium (9) | Pinned tooling, `SQLITE_PATH` isolation, CI workflow on `ubuntu-latest` | **Low** | Postgres overflow (`N2`) documented in RCA |
+
+---
+
+## 5. Exit Criteria Evaluation & Release / Hold Decision
 
 ### Decision: **HOLD (NO-GO for Production Release)**
 
-Evaluation against the three mandatory release criteria:
+Evaluated against the numeric exit criteria (`EC-1`–`EC-5`) defined in [risk-register.md](risk-register.md#3-exit-criteria-release-gate):
 
-| Release Criterion | Target | Actual | Result |
-| --- | --- | --- | --- |
-| **RC-1: Automated Test & Coverage Gate** | In-scope unit coverage = 100%; E2E & Security suites = 100% pass | Unit = **100%** (162/162); E2E = **100%** (2/2); Security = **100%** (35/35); Accessibility = **100** Lighthouse | **PASS** |
-| **RC-2: Security & Resilience Gate** | 0 High ZAP alerts; 0 `pip-audit` CVEs; `k6` p95 < 1500ms & 0 orphan sales on crash | ZAP High = **0**; CVEs = **0**; `k6` p95 = **228.60ms** (1.00% fail rate); Crash recovery = **2.49s**, **0** orphan sales | **PASS** |
-| **RC-3: Open Major/Critical Defect & Completion Gate** | 0 open unmitigated Major defects in core workflows; M1 mutation & CI gate complete | Open unfixed defects on `area2-Rehan` include **N4** (duplicate sale/double stock deduction on retry/double-submit) and **N2** (purchase quantity `2,147,483,648` accepted -> PostgreSQL overflow), plus M1 mutation & CI gate pending | **FAIL (HOLD)** |
+| Criterion | Linked Risks | Target | Actual | Met? |
+| --- | --- | --- | --- | --- |
+| **EC-1** | `PR-01`, `PR-02` | In-scope unit stmt/branch = **100%**; mutation kill rate ≥ **95%** | Stmt = **100%**, Branch = **100%**, Mutation ≥ **97%** | **PASS** |
+| **EC-2** | `PR-03`, `PR-04`, `PR-07` | RBAC pass = **100%**; ZAP High = **0**; Crit/High CVEs = **0**; Traceability = **100%** | Playwright `6/6` + Django `35/35` (**100%**); ZAP High = **0**; CVEs = **0**; Traceability = **100%** | **PASS** |
+| **EC-3** | `PR-05`, `PR-08` | UC-M3 E2E pass = **100%**; fixed screen Lighthouse Accessibility = **100** & axe = **0** | UC-M3 E2E = **12/12 (100%)**; Dashboard Lighthouse = **100**, axe = **0** | **PASS** |
+| **EC-4** | `PR-06`, `PR-01` | 1-VU & 5-VU `k6` (≥60s) `p(95)` ≤ **1500 ms**, `fail %` ≤ **2.0%**; **0** orphan sales on crash | Max `p(95)` = **211.85 ms**, Max `fail %` = **1.35%**; Crash recovery = **0** orphans, **100%** stock match | **PASS** |
+| **EC-5** | `PR-01`, `PR-02`, `PR-04` | Open Critical = **0**; Open unmitigated **Major** stock/financial integrity defects = **0** | Open Critical = **0**; **3 Major integrity defects remain open (`N2`, `N4`, `N7`)** | **FAIL (HOLD)** |
 
 ### Rationale & Conditions to Lift Hold
-Core sale/void calculations, RBAC access controls, crash recovery atomicity, and Dashboard WCAG 2.1 AA accessibility all meet or exceed targets. However, releasing while **N4** (lack of idempotency allowing duplicate sales/stock deduction on retry) and **N2** (unbounded purchase quantity risking PostgreSQL integer overflow in production) remain unfixed poses a direct **PR-01** stock-integrity risk.
+While unit coverage, mutation kill rate, RBAC security, accessibility remediation, and load/recovery performance all pass their numeric targets (`EC-1`–`EC-4`), **`EC-5` fails** because three Major defects affecting stock and financial integrity remain open (`N2` purchase `int32` overflow, `N4` duplicate sale on retry, and `N7` silent 150% tax clamp in the till).
 
 **Required before shifting to GO:**
-1. Fix or enforce idempotency / upper quantity validation for `N4` and `N2` (and verify with M2's `test_repeats.py` and `test_purchase.py`).
-2. Complete M1's mutation testing and CI quality gate checks and merge `area1-malaika` and `area2-Rehan` into `main`.
+1. Fix Major defects **`N2`** (#2), **`N4`** (#4), and **`N7`** (#8) via tested PRs and confirm regression passes.
+2. Complete Member 2's traceability re-map + GQM PR and merge the integration branch to `main` with active CI checks.
