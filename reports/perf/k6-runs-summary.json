@@ -1,0 +1,50 @@
+[
+  {
+    "run": "1vu-run1",
+    "vus": 1,
+    "duration": "65s",
+    "total_reqs": 750,
+    "rps": 11.43,
+    "avg_ms": 13.65,
+    "p95_ms": 31.85,
+    "fail_pct": 0,
+    "checks_pass_pct": 100,
+    "exit_code": 0
+  },
+  {
+    "run": "1vu-run2",
+    "vus": 1,
+    "duration": "65s",
+    "total_reqs": 710,
+    "rps": 10.84,
+    "avg_ms": 18.34,
+    "p95_ms": 51.18,
+    "fail_pct": 0,
+    "checks_pass_pct": 100,
+    "exit_code": 0
+  },
+  {
+    "run": "5vu-run1",
+    "vus": 5,
+    "duration": "65s",
+    "total_reqs": 2369,
+    "rps": 36.03,
+    "avg_ms": 63.81,
+    "p95_ms": 211.85,
+    "fail_pct": 1.35,
+    "checks_pass_pct": 97.29,
+    "exit_code": 0
+  },
+  {
+    "run": "5vu-run2",
+    "vus": 5,
+    "duration": "65s",
+    "total_reqs": 2406,
+    "rps": 36.57,
+    "avg_ms": 62.09,
+    "p95_ms": 197.9,
+    "fail_pct": 0.71,
+    "checks_pass_pct": 98.58,
+    "exit_code": 0
+  }
+]

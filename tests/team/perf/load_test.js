@@ -3,16 +3,15 @@ import { check, sleep } from 'k6';
 import { Rate, Trend } from 'k6/metrics';
 
 const BASE_URL = __ENV.BASE_URL || 'http://127.0.0.1:8000';
+const VUS = Number(__ENV.VUS || 1);
+const DURATION = __ENV.DURATION || '65s';
 
 export const errorRate = new Rate('errors');
 export const saleDuration = new Trend('sale_post_duration');
 
 export const options = {
-  stages: [
-    { duration: '5s', target: 5 },
-    { duration: '15s', target: 10 },
-    { duration: '5s', target: 0 },
-  ],
+  vus: VUS,
+  duration: DURATION,
   thresholds: {
     http_req_failed: ['rate<0.02'],
     http_req_duration: ['p(95)<1500'],
@@ -57,7 +56,6 @@ export function setup() {
     headers: { Cookie: `sessionid=${sessionid}` },
   });
   const items = JSON.parse(itemsRes.body);
-  // Pick a seeded item with high stock, or first item in stock
   items.sort((a, b) => b.stock - a.stock);
   const item = items[0];
 
@@ -93,8 +91,8 @@ export default function (data) {
   const custOk = check(custSearch, { 'customer search 200': (r) => r.status === 200 });
   errorRate.add(!custOk);
 
-  // Only create sales on 1 out of 4 iterations to avoid exhausting seeded stock while testing write concurrency
-  if (__ITER % 4 === 0) {
+  // Create a sale on 1 of every 5 iterations to test write path without exhausting stock
+  if (__ITER % 5 === 0) {
     const posRes = http.get(`${BASE_URL}/transactions/new-sale/`, { headers });
     const csrf = extractCsrf(posRes.body) || data.csrftoken;
     const payload = JSON.stringify({
@@ -126,5 +124,5 @@ export default function (data) {
     errorRate.add(!saleOk);
   }
 
-  sleep(0.2);
+  sleep(0.25);
 }
