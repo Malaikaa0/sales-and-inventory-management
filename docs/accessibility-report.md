@@ -1,15 +1,20 @@
 # Accessibility & Usability Audit Report (Lighthouse & axe-core)
 
 **Owner:** Member 3  
-**Tooling:** Google Lighthouse (via Node.js `lighthouse` CLI + Chrome headless) and `axe-core` (via `axe-playwright-python` + Playwright Chromium 159).  
-**Evidence directory:** [reports/accessibility/](../reports/accessibility/)  
-**Runner script:** [tools/run_accessibility_audit.py](../tools/run_accessibility_audit.py)
+**Tooling:** Google Lighthouse (Node.js CLI + Chrome headless) and `axe-core` (`axe-playwright-python` + Playwright Chromium 159).  
+**Screens Audited:**
+- **Dashboard (`/`)** — Key summary screen (selected for remediation, before & after)
+- **Point of Sale / Till (`/transactions/new-sale/`)** — Key screen for **W1 Make a sale**
+- **Void Sale Confirmation (`/transactions/sale/<pk>/void/`)** — Key screen for **W2 Void a sale**
+- Plus `axe-core` baseline checks on **Login (`/accounts/login/`)** and **Sales List (`/transactions/sales/`)**
+
+**Runner:** [tools/run_accessibility_audit.py](../tools/run_accessibility_audit.py) · **Evidence:** [reports/accessibility/](../reports/accessibility/)
 
 ---
 
-## 1. Before-Fix Baseline Audit
+## 1. Before-Fix Baseline (Dashboard & Multi-Screen `axe-core`)
 
-Audited against an isolated seeded InventoryMS server (`python manage.py seed_demo`) as signed-in `cashier` (`Operative`), plus unauthenticated `/accounts/login/`.
+Audited against an isolated seeded InventoryMS server (`python manage.py seed_demo`).
 
 ### 1.1 Lighthouse — Dashboard (`/`) Before Fix
 
@@ -20,65 +25,47 @@ Audited against an isolated seeded InventoryMS server (`python manage.py seed_de
 | Best Practices | **100** | Clean |
 | SEO | **90** | Missing `<meta name="description">` on internal page |
 
-Failing Lighthouse accessibility audits (`summary-before.json`):
-1. **`td-has-header`** — *"`<td>` elements in a large `<table>` do not have table headers."*  
-   Both the **Low stock** table (`store/templates/store/dashboard.html:75`) and **Recent sales** table (`store/templates/store/dashboard.html:94`) lacked `<thead>` / `<th scope="col">` headers (matching candidate defects `DEF-01` and `DEF-02` in [defects.md](defects.md)).
-2. **`color-contrast`** — *"Background and foreground colors do not have a sufficient contrast ratio."*  
-   Muted secondary table cells (`.table .text-muted` / `.table small.text-muted` at `#77867d` on `#ffffff`) measured **3.82:1**, below the WCAG 2.1 AA minimum of **4.5:1**.
-
-### 1.2 axe-core Multi-Screen Scan Before Fix
-
-| Screen | URL | Violations | Passes | Key Issues |
-| --- | --- | --- | --- | --- |
-| Login | `/accounts/login/` | 2 | 26 | `landmark-one-main` (1 node), `region` (7 nodes) |
-| **Dashboard** | `/` | **1** | **28** | `color-contrast` (**20 nodes** — `#77867d` on `#ffffff`, ratio 3.82:1) |
-| New Sale (POS) | `/transactions/new-sale/` | 1 | 39 | `color-contrast` (3 nodes — Select2 placeholders `#87948c` and `.pos-secure-note` `#849188`) |
-| Sales List | `/transactions/sales/` | 1 | 38 | `empty-table-header` (1 node — empty action `<th></th>` column) |
+Failing Lighthouse audits (`summary-before.json`):
+1. **`td-has-header`** — `store/templates/store/dashboard.html:75` (**Low stock** table) and `:94` (**Recent sales** table) lacked `<thead>` / `<th scope="col">` headers (`DEF-01` / Issue [#12](https://github.com/Malaikaa0/sales-and-inventory-management/issues/12), `DEF-02` / Issue [#13](https://github.com/Malaikaa0/sales-and-inventory-management/issues/13)).
+2. **`color-contrast`** — `.table .text-muted, .table small.text-muted` (`#77867d` on `#ffffff`) measured **3.82:1**, below WCAG 2.1 AA **4.5:1** (`DEF-03` / Issue [#14](https://github.com/Malaikaa0/sales-and-inventory-management/issues/14)).
 
 ---
 
 ## 2. Screen Fixed — Dashboard (`/`)
 
-Target screen selected for remediation: **Dashboard** ([store/templates/store/dashboard.html](../store/templates/store/dashboard.html) and [static/css/style.css](../static/css/style.css)).
+Target screen remediated: **Dashboard** ([store/templates/store/dashboard.html](../store/templates/store/dashboard.html) and [static/css/style.css](../static/css/style.css), commit `6052421`).
 
-### Changes applied
-1. **`store/templates/store/dashboard.html`:**
-   - Added `aria-label="Low stock products"` and `<thead class="visually-hidden"><tr><th scope="col">Product</th><th scope="col">Stock</th></tr></thead>` to the **Low stock** table (`DEF-01`).
-   - Added `aria-label="Recent sales"` and `<thead class="visually-hidden"><tr><th scope="col">Receipt</th><th scope="col">When</th><th scope="col">Amount</th></tr></thead>` to the **Recent sales** table (`DEF-02`).
-   - Uses Bootstrap's `.visually-hidden` class so screen readers and assistive technologies receive column context while preserving the clean visual card design.
-2. **`static/css/style.css` (line 763):**
-   - Updated `.table .text-muted, .table small.text-muted` foreground color from `#77867d` (3.82:1) to `#59665e` (**5.89:1** on `#ffffff`), exceeding the WCAG 2.1 AA 4.5:1 contrast threshold across all dashboard table metadata.
+1. **Table Column Headers (`DEF-01`, `DEF-02`):** Added `aria-label="Low stock products"` + `<thead class="visually-hidden"><tr><th scope="col">Product</th><th scope="col">Stock</th></tr></thead>` to Low stock, and `aria-label="Recent sales"` + `<thead class="visually-hidden"><tr><th scope="col">Receipt</th><th scope="col">When</th><th scope="col">Amount</th></tr></thead>` to Recent sales.
+2. **Table Metadata Contrast (`DEF-03`):** Darkened `.table .text-muted, .table small.text-muted` in `static/css/style.css:763` from `#77867d` (`3.82:1`) to `#59665e` (**5.89:1** on `#ffffff`).
 
 ---
 
-## 3. After-Fix Verification
+## 3. After-Fix Results Across All Workflow Screens
 
-Re-ran `python tools/run_accessibility_audit.py after` against the updated code.
+Re-ran `python tools/run_accessibility_audit.py after` across **Dashboard**, **Point of Sale (Till)**, and **Void Sale Confirmation**.
 
-### 3.1 Before vs. After Comparison (Dashboard `/`)
+### 3.1 Lighthouse Summary (All 3 Key Screens)
 
-| Metric / Audit | Before | After | Delta |
+| Screen | Phase | Performance | Accessibility | Best Practices | SEO | Failing Accessibility Audits |
+| --- | --- | --- | --- | --- | --- | --- |
+| **Dashboard (`/`)** | Before | 99 | **95** | 100 | 90 | `color-contrast`, `td-has-header` |
+| **Dashboard (`/`)** | **After** | 96 | **100** | 100 | 90 | **None (0)** |
+| **New Sale / Till (`/transactions/new-sale/`)** | After | 99 | **96** | 100 | 90 | `color-contrast` (`DEF-06`, [#19](https://github.com/Malaikaa0/sales-and-inventory-management/issues/19)) |
+| **Void Sale (`/transactions/sale/<pk>/void/`)** | After | 98 | **100** | 100 | 90 | **None (0)** |
+
+### 3.2 `axe-core` Results (De-duplicated with Lighthouse Findings)
+
+| Screen | URL | Violations (Before → After) | Rule / Element / Impact / Disposition |
 | --- | --- | --- | --- |
-| **Lighthouse Accessibility** | **95** | **100** | **+5** |
-| Lighthouse Performance | 99 | 99 | 0 |
-| Lighthouse Best Practices | 100 | 100 | 0 |
-| Lighthouse `td-has-header` | Failed (0) | Passed | Fixed |
-| Lighthouse `color-contrast` | Failed (0) | Passed | Fixed |
-| **axe-core Dashboard Violations** | **1 (20 nodes)** | **0 (0 nodes)** | **-100%** |
-| axe-core Dashboard Passes | 28 | 30 | +2 |
+| **Dashboard** | `/` | **1 (20 nodes) → 0** | `color-contrast` (serious) on 20 `.small.text-muted` cells (`#77867d`) — **Fixed (`DEF-03`, [#14](https://github.com/Malaikaa0/sales-and-inventory-management/issues/14))**. |
+| **New Sale (Till)** | `/transactions/new-sale/` | 1 → **1 (3 nodes)** | `color-contrast` (serious) on `.select2-selection__placeholder` (`#87948c`, 3.16:1) and `.pos-secure-note` (`#849188`, 3.28:1) — **Open Issue [#19](https://github.com/Malaikaa0/sales-and-inventory-management/issues/19) (`DEF-06`)**. |
+| **Void Sale** | `/transactions/sale/<pk>/void/` | **0** (after) | Clean: `0` violations (`29` checks passed). |
+| **Login** | `/accounts/login/` | 2 → 2 | `landmark-one-main` (1 node), `region` (7 nodes) — **Open Issue [#16](https://github.com/Malaikaa0/sales-and-inventory-management/issues/16) (`DEF-05`)**. |
+| **Sales List** | `/transactions/sales/` | 1 → 2 | `empty-table-header` (minor, empty action `<th></th>`, `DEF-07`) and `color-contrast` on manager `.export-format` (`XLSX` badge, `#738178` on `#f7f9f7`, 3.86:1); non-key-screen improvement note. |
 
-### 3.2 Saved Evidence Artifacts
-- [reports/accessibility/summary-before.json](../reports/accessibility/summary-before.json)
-- [reports/accessibility/summary-after.json](../reports/accessibility/summary-after.json)
-- [reports/accessibility/axe-before.json](../reports/accessibility/axe-before.json)
-- [reports/accessibility/axe-after.json](../reports/accessibility/axe-after.json)
-- [reports/accessibility/lighthouse-dashboard-before.report.html](../reports/accessibility/lighthouse-dashboard-before.report.html) & `.json`
-- [reports/accessibility/lighthouse-dashboard-after.report.html](../reports/accessibility/lighthouse-dashboard-after.report.html) & `.json`
-
----
-
-## 4. Remaining Out-of-Scope Screen Findings (Logged for Backlog)
-
-- **Login (`/accounts/login/`):** Missing `<main>` landmark (`landmark-one-main`, `region`) — moderate severity.
-- **POS (`/transactions/new-sale/`):** Select2 placeholder `#87948c` (3.16:1) and `.pos-secure-note` `#849188` (3.28:1) contrast below 4.5:1 — minor/moderate severity.
-- **Sales list (`/transactions/sales/`):** Empty `<th></th>` in action column (`empty-table-header`) — minor severity.
+### 3.3 Saved Evidence Artifacts
+- [reports/accessibility/summary-before.json](../reports/accessibility/summary-before.json) & [summary-after.json](../reports/accessibility/summary-after.json)
+- [reports/accessibility/axe-before.json](../reports/accessibility/axe-before.json) & [axe-after.json](../reports/accessibility/axe-after.json)
+- Dashboard before/after: [lighthouse-dashboard-before.report.html](../reports/accessibility/lighthouse-dashboard-before.report.html), [lighthouse-dashboard-after.report.html](../reports/accessibility/lighthouse-dashboard-after.report.html)
+- New Sale (Till): [lighthouse-new-sale-after.report.html](../reports/accessibility/lighthouse-new-sale-after.report.html)
+- Void Sale: [lighthouse-void-after.report.html](../reports/accessibility/lighthouse-void-after.report.html)
