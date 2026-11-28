@@ -2,40 +2,49 @@
 
 **Lead:** Member 3  
 **Reporting period:** Week ending 2026-11-28 (Sprint / Project Delivery Week)  
-**Repository:** https://github.com/Malaikaa0/sales-and-inventory-management (`area1-malaika`, `area2-Rehan`)
+**Integration branch:** `area1-malaika` ([project-guide.md](project-guide.md))
 
 ---
 
-## 1. Status Summary by Area
+## 1. Progress Against Test Plan Schedule ([test-plan.md](test-plan.md) §6)
 
-| Area | Owner | Status | Key Outputs Completed | Open / Next Actions |
+| Schedule Window | Planned Milestones | Actual Progress | Schedule Status |
+| --- | --- | --- | --- |
+| **Fri 27 Nov** | Baseline, folder structure, setup guide, initial unit tests (`M1`) | Done on schedule: `baseline-v0`, `project-guide.md`, unit tests started (`N1`–`N3` spotted). | **On schedule** |
+| **Sat 28 Nov** | OpenAPI spec, generator, API tests, regeneration demo, test plan (`M2`); scope, risk register, E2E, a11y, security, perf (`M1`, `M3`) | Done: M1 achieved 100% in-scope coverage (`222` unit tests), Cosmic Ray mutation (`97%`+), SonarQube scans, CI gate (`PR #10`, `#11`, `#17`, `#18`); M2 completed OpenAPI, generator, `143` API + `18` E2E tests, `N1`–`N8` + RCA + Pareto; M3 completed `5×5` risk register, `12` UC-M3 E2E + `6` Playwright RBAC tests, Lighthouse/axe across 3 screens + Dashboard fix, ZAP-via-Playwright, `pip-audit`, `4×65s` k6 + recovery. | **On schedule** |
+| **Sun 29 Nov** | Traceability alignment to `scope.md`, GQM defect density & reopen rate (`M2`), completion report review, final PDF + submission ZIP (`Group`) | In progress: M3 completion report & weekly report updated; M2 re-mapping traceability/spec to `scope.md` IDs and adding GQM defect density & reopen rate via PR; final PDF & ZIP assembly next. | **On track for Sunday** |
+
+---
+
+## 2. Status Summary by Area
+
+| Area | Owner | Status | Key Outputs Completed | Open / Control Actions |
 | --- | --- | --- | --- | --- |
-| **Area 1: White-box, Static Analysis, Mutation, CI** | Member 1 (Malaika) | On track (core done) | `baseline-v0`, [scope.md](scope.md), 162 unit tests (**100%** in-scope statement/branch coverage), [mcc-mcdc.md](mcc-mcdc.md), [cfg-complexity.md](cfg-complexity.md), [sonar-triage.md](sonar-triage.md), draft `DEF-01` & `DEF-02`. | Mutation testing (2 operators, ≥15 mutants), CI quality gate PRs, SonarQube screenshots. |
-| **Area 2: API Testing, Data Generation, Test Management** | Member 2 (Rehan) | On track (`area2-Rehan`) | OpenAPI 3.0.3 spec, deterministic EP + 3-point BVA generator (`cases.json`), 143 API tests (137 pass / 6 fail exposing defects), 2-constraint regeneration demo, [test-plan.md](test-plan.md), [traceability.md](traceability.md), N1–N6 defects + RCA + Pareto. | Merge `area2-Rehan` with `area1-malaika`; add Member 3's E2E test names into `traceability.md` and finalize actual hours. |
-| **Area 3: Use Cases, Usability, Security, Performance & Lead Reports** | **Member 3** | **Complete** | [risk-register.md](risk-register.md) (8 product + 2 project risks + exit criteria), 2 use cases ([UC-M3-1](use-cases/UC-M3-1-make-sale-pos.md), [UC-M3-2](use-cases/UC-M3-2-void-sale-recovery.md)), Playwright E2E suite (2/2 pass), Lighthouse + `axe-core` before/after + Dashboard fix (`95 -> 100`), [access-matrix.md](access-matrix.md) + 35/35 security tests, `pip-audit` (`0` CVEs), OWASP ZAP 2.17.0 passive scan (`0` High), k6 load test (`898` reqs, `p95=228.6ms`) + crash recovery (`2.49s`, `consistency_verified=true`), GQM & [test-completion-report.md](test-completion-report.md). | Merge branch PRs into `main`; team sign-off on `scope.md` and GitHub Issues for final submission ZIP + PDF. |
+| **Area 1: White-box, Static, Mutation, CI** | Member 1 (Malaika) | Complete (PR checks pending on `main`) | `222` unit tests (**100%** in-scope coverage), [mcc-mcdc.md](mcc-mcdc.md), [cfg-complexity.md](cfg-complexity.md), [sonar-triage.md](sonar-triage.md) + screenshots, [mutation.md](mutation.md) (`sqe_operators.py`), CI workflow + PRs `#10`, `#11`, `#17`, `#18`. | Add M1 three-point estimates/actuals; merge integration branch to `main` so GitHub Actions executes live PR runs. |
+| **Area 2: API, Generator, Defect Lead** | Member 2 (Rehan) | Complete (ID re-map & GQM PR in progress) | `openapi/openapi.yaml`, deterministic generator (`111` cases), `143` API tests, `18` M2 E2E tests (`16/18` pass, `N7`/`N8`), `N1`–`N8` + `DEF-01`–`DEF-06` in [defects/README.md](defects/README.md), RCA (`N2`, `N4`), Pareto. | Re-map `traceability.md`, `openapi.yaml` `x-rule`, and `UC-M2-*` to `scope.md` IDs (`FR1`–`FR10`); add GQM defect density & reopen rate to `test-completion-report.md`; fill actual hours. |
+| **Area 3: Use Cases, Usability, Security, Perf & Risk Lead** | **Member 3 (Omama)** | **Complete** | [risk-register.md](risk-register.md) (1–5 × 1–5 + [5×5 PNG](../reports/risk-matrix-5x5.png) + `EC-1`–`EC-5`), [UC-M3-1](use-cases/UC-M3-1-make-sale-pos.md) & [UC-M3-2](use-cases/UC-M3-2-void-sale-recovery.md) (`12` Playwright tests covering every flow), Lighthouse + `axe-core` on Dashboard/Till/Void (Dashboard `95 → 100`), [access-matrix.md](access-matrix.md) (`6` Playwright + `35` Django checks), `pip-audit` (`0` CVEs), ZAP passive scan via Playwright proxy (`0` High), `4×65s` k6 runs + crash recovery, [test-completion-report.md](test-completion-report.md). | Open PR into `area1-malaika` for final integration; coordinate with M2 on GQM metrics PR and final PDF assembly. |
 
 ---
 
-## 2. Key Milestones & Metrics This Period
+## 3. Control Actions Taken During the Week
 
-- **Unit testing (`tests/team/unit`):** 162 / 162 passing; 100% statement & branch coverage in scope (71.6% whole-project).
-- **E2E testing (`tests/team/e2e`):** 2 / 2 passing (`test_e2e_make_sale_keyboard_and_rejected_values`, `test_e2e_void_sale_permissions_rejection_and_recovery`).
-- **Accessibility:** Dashboard improved from Lighthouse **95** (`td-has-header`, `color-contrast` failing; `axe-core`: 20 failing nodes) to Lighthouse **100** and `axe-core`: **0** violations.
-- **Security:** 35 / 35 RBAC/CSRF/header/lockout tests passing; `pip-audit` = 0 known CVEs; OWASP ZAP 2.17.0 = 0 High, 1 Medium (`DEBUG=True` 404 CSP skip only).
-- **Performance:** `k6` 10-VU load test completed 898 requests (`p95 = 228.6ms`, `1.00%` error rate due to SQLite concurrent write lock contention on `POST /transactions/new-sale/`); crash recovery completed in `2.49s` with `0` orphan sales and `100%` stock consistency.
+1. **Audit-driven gap closure (Sat 28 Nov):** After Member 2's audit ([audit-2026-11-28.md](audit-2026-11-28.md)) flagged missing 1–5 risk scoring, single-run 25s k6, single-screen Lighthouse, and partial UC-M3 flow automation, expanded Member 3's scope immediately to 4 × 65s steady-state k6 runs, 5×5 matrix visualization, 3-screen Lighthouse, 12 UC-M3 + 6 RBAC Playwright tests, and ZAP-via-Playwright proxy capture.
+2. **Playwright-through-ZAP TLS bypass control:** Routing Chromium through ZAP initially blocked HTTPS CDN scripts (Select2/jQuery); resolved via `--proxy-bypass-list=<-loopback>,cdn.jsdelivr.net,code.jquery.com,cdnjs.cloudflare.com` so 100% of `127.0.0.1` app traffic still hits ZAP while CDNs load cleanly.
+3. **Lighthouse headless stability:** Resolved intermittent `NO_NAVSTART` Chrome trace failures by giving each Lighthouse invocation an isolated `--user-data-dir` and 3-attempt retry in [run_accessibility_audit.py](../tools/run_accessibility_audit.py).
+4. **Shared-record & defect triage alignment:** Linked Member 3 defects `DEF-01`–`DEF-06` into Member 2's master defect log ([defects/README.md](defects/README.md)) as GitHub Issues `#12`–`#16` and `#19`, closing `DEF-01`–`DEF-03`.
 
 ---
 
-## 3. Effort Tracking (Member 3 — Hours)
+## 4. Effort Tracking (Member 3 — Hours)
 
 Three-point estimate formula: `E = (O + 4M + P) / 6`.
 
 | Task | O | M | P | E (hrs) | Actual (hrs) | Variance |
 | --- | --- | --- | --- | --- | --- | --- |
-| Risk register (8 product + 2 project) & exit criteria | 1.0 | 1.5 | 3.0 | 1.67 | 1.5 | -0.17 |
-| Two use cases (W1, W2) + Playwright E2E automation | 2.5 | 4.0 | 7.0 | 4.25 | 3.5 | -0.75 |
-| Lighthouse + axe-core audits & Dashboard fix (before/after) | 1.5 | 2.5 | 4.5 | 2.67 | 2.5 | -0.17 |
-| Access matrix + 35 automated checks + ZAP + `pip-audit` | 2.0 | 3.5 | 6.0 | 3.67 | 3.5 | -0.17 |
-| k6 load test + crash failure-and-recovery test | 1.5 | 3.0 | 5.0 | 3.08 | 2.5 | -0.58 |
-| Weekly progress, GQM metrics & test completion report | 1.0 | 2.0 | 3.5 | 2.08 | 1.75 | -0.33 |
-| **Total (Member 3)** | **9.5** | **16.5** | **29.0** | **17.42** | **15.25** | **-2.17** |
+| Risk register (1–5 × 1–5, 5×5 PNG) & numeric exit criteria | 1.0 | 1.5 | 3.0 | 1.67 | 1.75 | +0.08 |
+| Two use cases (W1, W2) + 12 Playwright flow tests | 2.5 | 4.0 | 7.0 | 4.25 | 4.50 | +0.25 |
+| Lighthouse + axe-core (Dashboard, Till, Void) & Dashboard fix | 1.5 | 2.5 | 4.5 | 2.67 | 3.00 | +0.33 |
+| Access matrix + 6 Playwright + 35 Django checks + ZAP-via-PW + `pip-audit` | 2.0 | 3.5 | 6.0 | 3.67 | 4.00 | +0.33 |
+| 4 × 65s k6 load runs + crash failure-and-recovery test | 1.5 | 3.0 | 5.0 | 3.08 | 3.00 | -0.08 |
+| Weekly progress, completion report & audit remediation | 1.0 | 2.0 | 3.5 | 2.08 | 2.25 | +0.17 |
+| **Total (Member 3)** | **9.5** | **16.5** | **29.0** | **17.42** | **18.50** | **+1.08** |

@@ -1,0 +1,30 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- D:\Assignments\SQE_Project\sales-and-inventory-management\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+django: version: 5.2.19, settings: InventoryMS.settings (from ini)
+rootdir: D:\Assignments\SQE_Project\sales-and-inventory-management
+configfile: pytest.ini
+plugins: platformdirs-4.14.9, django-4.14.0, playwright-0.10.0
+collecting ... collected 18 items
+
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_main_and_a1_keyboard_shortcut PASSED [  5%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_a2_loyalty_redemption PASSED [ 11%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_a3_duplicate_product_merges_line PASSED [ 16%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_e1_insufficient_payment_rejected PASSED [ 22%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_e2_server_boundary_and_oversell_rejected PASSED [ 27%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_e3_missing_customer_and_empty_cart PASSED [ 33%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_1_e4_unauthenticated_redirected_to_login PASSED [ 38%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_2_main_a3_keyboard_and_e3_repeat_void PASSED [ 44%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_2_a1_manager_cancels_void PASSED [ 50%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_2_a2_void_clamps_points_when_already_spent PASSED [ 55%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_2_e1_cashier_forbidden_403 PASSED [ 61%]
+tests/team/e2e/test_e2e_workflows.py::test_uc_m3_2_e2_blank_reason_rejected PASSED [ 66%]
+tests/team/security/test_playwright_access.py::test_pw_access_anonymous_denied_pos_redirects_to_login PASSED [ 72%]
+tests/team/security/test_playwright_access.py::test_pw_access_cashier_allowed_dashboard_and_pos_till PASSED [ 77%]
+tests/team/security/test_playwright_access.py::test_pw_access_cashier_denied_void_sale_403 PASSED [ 83%]
+tests/team/security/test_playwright_access.py::test_pw_access_cashier_denied_purchases_and_sales_export_403 PASSED [ 88%]
+tests/team/security/test_playwright_access.py::test_pw_access_manager_allowed_void_page_and_purchases PASSED [ 94%]
+tests/team/security/test_playwright_access.py::test_pw_access_manager_denied_staff_directory_403 PASSED [100%]
+
+============================= 18 passed in 46.67s =============================
+
