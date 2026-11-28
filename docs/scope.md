@@ -100,6 +100,16 @@ Assumptions, to be confirmed by the team:
 2. The quantity limit is meant per submitted line. See candidate defect D2 in the [test plan](test-plan.md).
 3. The role and reason checks of BR4 are enforced by the void view. The `void_sale` service does not check them itself.
 
-## Open point
+## Disallowed state changes
 
-A sale has only two states, Completed and Voided. Voiding a voided sale is the disallowed change from Voided. The team still has to choose the disallowed change to test from Completed.
+A sale has only two states, Completed and Voided. One disallowed change is tested from each state.
+
+| From | Disallowed change | Expected outcome | Test |
+| --- | --- | --- | --- |
+| Completed | Delete the sale in the Django admin, as a superuser | 403; the sale and its lines are unchanged | `test_admin_refuses_to_delete_a_completed_sale` in [test_admin_sale_rules.py](../tests/team/unit/test_admin_sale_rules.py) |
+| Completed | Edit the sale or its lines in the Django admin, as a superuser | The submitted values are ignored; the sale and its lines are unchanged | `test_admin_does_not_edit_a_completed_sale` in [test_admin_sale_rules.py](../tests/team/unit/test_admin_sale_rules.py) |
+| Voided | To Voided again (BR4, FR9) | Error "already been voided"; stock is unchanged | `test_void_flow` in [test_views.py](../tests/team/unit/test_views.py) |
+
+The application has no route to edit or delete a sale: in [urls.py](../transactions/urls.py), the route named `sale-delete` is the void page. The model itself does not block a change or delete made in code.
+
+**Role example for BR4 (FR10).** The change from Completed to Voided is allowed for an Executive or Admin and refused for an Operative: 403, the sale stays Completed and stock is unchanged (`test_void_forbidden_for_cashier` in [test_views.py](../tests/team/unit/test_views.py)). The check is in the void view, not in the `void_sale` service (assumption 3 above).
