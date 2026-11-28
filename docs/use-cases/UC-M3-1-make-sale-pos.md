@@ -7,7 +7,7 @@
 | Secondary actors | Customer (pays, redeems/earns loyalty points) |
 | Linked requirements | FR1, FR2, FR3, FR4, FR5, BR1, BR2, BR3 |
 | Shared records | `Item.quantity` (decreases), `Customer.loyalty_points` (redeemed/earned), `Sale`, `SaleDetail`, `LoyaltyTransaction` |
-| Automation | Automated in Playwright: `tests/team/e2e/test_e2e_workflows.py` (including keyboard navigation and rejected-value verification) |
+| Automation | Automated in Playwright: [tests/team/e2e/test_e2e_workflows.py](../../tests/team/e2e/test_e2e_workflows.py) (every flow mapped below) |
 
 ## Preconditions
 
@@ -48,3 +48,15 @@ A customer brings one or more products to the point-of-sale counter for purchase
 
 - **Success:** A `Sale` (`Completed`) and matching `SaleDetail` rows exist; `Item.quantity` decreases by sold quantities; `Customer.loyalty_points` reflects `earned - redeemed` with matching `LoyaltyTransaction` audit entries.
 - **Failure (E1–E4):** No `Sale` is saved; stock and loyalty points remain unchanged.
+
+## Playwright Automation Mapping
+
+| Flow | Automated Playwright Test (`tests/team/e2e/test_e2e_workflows.py`) |
+| --- | --- |
+| Main + A1 (keyboard `/` & Tab/Enter) | `test_uc_m3_1_main_and_a1_keyboard_shortcut` |
+| A2 (loyalty point redemption) | `test_uc_m3_1_a2_loyalty_redemption` |
+| A3 (duplicate item merges cart line) | `test_uc_m3_1_a3_duplicate_product_merges_line` |
+| E1 (insufficient payment rejected) | `test_uc_m3_1_e1_insufficient_payment_rejected` |
+| E2 (boundary 100001 & oversell rejected) | `test_uc_m3_1_e2_server_boundary_and_oversell_rejected` |
+| E3 (missing customer / empty cart) | `test_uc_m3_1_e3_missing_customer_and_empty_cart` |
+| E4 (unauthenticated redirect to login) | `test_uc_m3_1_e4_unauthenticated_redirected_to_login` |
