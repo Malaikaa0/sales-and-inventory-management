@@ -35,15 +35,81 @@
 
 ## 2. GQM Metrics
 
-*(Note: Member 2 is completing defect density, requirements coverage over re-mapped `scope.md` IDs, and reopen rate via PR into this section.)*
-
 | Goal | Metric | Target | Measured / Status |
 | --- | --- | --- | --- |
 | **G1: Workflow & logic correctness** | In-scope unit statement & branch coverage; mutation kill rate | 100% stmt/branch; ≥ 95% kill rate | **100%** stmt (`1031/1031`) & **100%** branch (`120/120`); **97%+** mutation kill rate |
-| **G2: Requirements & defect quality** | Requirements coverage (`scope.md`); defect density; reopen rate | 100% mapped; tracked per KLOC; 0% reopen | **14** logged defects (`3` Major, `11` Minor, `0` Critical); **0** reopened; *M2 re-mapped coverage & defect density pending PR* |
+| **G2: Requirements & defect quality** | Requirements coverage (`scope.md`); defect density; reopen rate | 100% mapped; tracked per KLOC; 0% reopen | **14** logged defects (`3` Major, `11` Minor, `0` Critical); **0** reopened; defect density **4.0/KLOC**, requirements passing **10/14 = 71.4%** (see §2.1) |
 | **G3: Usability & accessibility** | Fixed screen Lighthouse Accessibility & `axe-core` violations; UC flow pass rate | Lighthouse = 100, axe = 0 on fixed screen; 100% M3 E2E pass | Dashboard **95 → 100**, axe **1 → 0**; Void **100** / axe **0**; Till **96** (`DEF-06` open); **12/12** M3 E2E flows pass |
 | **G4: Security assurance** | RBAC pass rate (Playwright + Django); ZAP High alerts; `pip-audit` CVEs | 100% pass; 0 High; 0 Critical/High CVEs | **6/6** Playwright + **35/35** Django security pass; **0** ZAP High alerts; **0** CVEs |
 | **G5: Performance & resilience** | `k6` 1-VU & 5-VU `p(95)` and `fail %`; post-crash orphan sales | `p(95)` ≤ 1500 ms, `fail %` ≤ 2.0%; 0 orphan sales | 1 VU: `31.85–51.18 ms`, `0%` fail; 5 VU: `197.90–211.85 ms`, `0.71–1.35%` fail; recovery `2.49 s`, **0** orphans |
+
+
+### 2.1 Brief GQM metrics: defect density, requirements coverage, reopen rate
+
+> Computed by Member 2 (Rehan) on 28 Nov 2026 for Member 3's GQM framework, from repository and GitHub data only. The G1–G5 table above is Member 3's.
+
+**Goal G6:** know how defect-prone and how completely verified the two workflows are, and whether fixes stay fixed, so the release/hold decision rests on measured data.
+
+| Question | Metric | How it is measured | Value | Interpretation |
+| --- | --- | --- | --- | --- |
+| **Q1.** How defect-prone is the in-scope server-side logic? | **Defect density** | Confirmed defects located in in-scope server-side code ÷ KLOC of that code | **6 / 1.502 KLOC = 4.0 defects/KLOC** | All six (N1–N6) are input-validation or error-reporting problems at the API boundary, not calculation errors. The pricing, stock and points logic (100% statement/branch, mutation-tested by M1) had none. The density is driven by `services.py`, `views.py` and `models.py`, where N1, N4, N5 and N6 sit in the sale entry point. |
+| **Q2.** How completely are the requirements verified? | **Requirements coverage** | From [traceability.md](traceability.md), over scope.md FR1–FR10 and BR1–BR4 (14 items) | Tested: **14 / 14 = 100%**. Passing with no open defect: **10 / 14 = 71.4%**, measured on `main` after the N1 fix (`reports/api/run-after-fix.txt`). It was 9 / 14 = 64.3% before the fix | Every requirement has unit, API and E2E evidence, so the gap is in quality, not in testing. FR2 (N4), BR2 (N5) and BR3 (N5, N7) fail, and FR3 passes with N6 open. BR1 now passes after PR #11 fixed N1. |
+| **Q3.** Do fixed defects stay fixed? | **Reopen rate** | Issues with a `reopened` event ÷ closed defect issues, from GitHub issue events (#1–#19) | **0 / 4 = 0%** | No defect has been reopened. The 4 closed defects are #1 (N1, closed by PR #11) and #12–#14 (DEF-01–03, fixed in `6052421`). All were closed on 28 Nov, so the observation window is short. Recheck before submission. |
+
+**Supporting counts** (GitHub Issues labelled `defect`, 28 Nov 2026):
+
+| Measure | Value |
+| --- | --- |
+| Logged defects | 14 (N1–N8, DEF-01–DEF-06) |
+| By severity | Critical 0 · Major 3 (N2, N4, N7) · Minor 11 |
+| Open vs closed | Open 10 (including DEF-04 accepted) · Closed 4 (N1, DEF-01, DEF-02, DEF-03) |
+| Reopened | 0 |
+
+**How defect density was computed**
+
+- **Numerator:** defects whose root cause is in the in-scope Python files.
+  - N1: `services.py:61-62`.
+  - N2: `Purchase.quantity` in `transactions/models.py`.
+  - N3: the purchase `CreateView` in `transactions/views.py`.
+  - N4: `sale_create_view` and `create_sale`.
+  - N5: `services.py:74,77,80`.
+  - N6: `_int` and the `pk__in` query in `services.py`.
+- **Left out of the numerator:**
+  - N7 and N8 are in client JavaScript (`static/js/pos.js`).
+  - DEF-01–03, DEF-05 and DEF-06 are in templates and CSS.
+  - DEF-04 is SQLite locking, an environment limit.
+  - For reference only: all 14 logged defects over the same code would give 9.3/KLOC, but that mixes defects from outside the measured code.
+- **Denominator:** non-blank, non-comment, non-docstring Python lines in the in-scope files from `.coveragerc` (`transactions`, `store`, `accounts/permissions.py`, `accounts/models.py`, minus the omitted files). Counted with Python's `tokenize` and `ast`, not by hand.
+- **Not used:** SonarQube's scoped `ncloc` (4,208, `reports/sonar/measures.json`) also counts templates, CSS, JavaScript and tests, so it is not the server-side logic base.
+
+| File | Lines of code |
+| --- | --- |
+| `store/__init__.py` | 0 |
+| `store/admin.py` | 24 |
+| `store/apps.py` | 4 |
+| `store/forms.py` | 99 |
+| `store/mixins.py` | 44 |
+| `store/models.py` | 88 |
+| `store/tables.py` | 10 |
+| `store/urls.py` | 22 |
+| `store/views.py` | 195 |
+| `transactions/__init__.py` | 0 |
+| `transactions/admin.py` | 50 |
+| `transactions/apps.py` | 4 |
+| `transactions/forms.py` | 39 |
+| `transactions/loyalty.py` | 50 |
+| `transactions/models.py` | 173 |
+| `transactions/services.py` | 154 |
+| `transactions/urls.py` | 16 |
+| `transactions/views.py` | 253 |
+| `accounts/permissions.py` | 105 |
+| `accounts/models.py` | 172 |
+| **Total (20 files)** | **1502** |
+
+**Notes**
+
+- **N1:** issue #1 was closed by PR #11 (Member 1). The fix was verified on `main` by the after-fix API run (`reports/api/run-after-fix.txt`: 138 passed, 5 xfailed, 0 failed; the N1 case passes). BR1 therefore moved to passing: 10/14 = 71.4%, measured.
+- **Labels:** issue #1 was relabelled from `status:open` to `status:closed` on 28 Nov, so all 4 closed defects now carry a closed/fixed status label.
 
 ---
 

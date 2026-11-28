@@ -33,6 +33,10 @@
 3. **Lighthouse headless stability:** Resolved intermittent `NO_NAVSTART` Chrome trace failures by giving each Lighthouse invocation an isolated `--user-data-dir` and 3-attempt retry in [run_accessibility_audit.py](../tools/run_accessibility_audit.py).
 4. **Shared-record & defect triage alignment:** Linked Member 3 defects `DEF-01`–`DEF-06` into Member 2's master defect log ([defects/README.md](defects/README.md)) as GitHub Issues `#12`–`#16` and `#19`, closing `DEF-01`–`DEF-03`.
 
+**GQM metrics (brief):**
+
+- **GQM (computed by Member 2, 28 Nov):** defect density **4.0 defects/KLOC** (6 server-side defects, 1,502 lines of code); requirements coverage **100% tested**, **71.4% passing** with no open defect (10/14, after the N1 fix; it was 64.3% before); reopen rate **0/4 = 0%**. See [test-completion-report.md §2.1](test-completion-report.md#21-brief-gqm-metrics-defect-density-requirements-coverage-reopen-rate).
+
 ---
 
 ## 4. Effort Tracking (Member 3 — Hours)
