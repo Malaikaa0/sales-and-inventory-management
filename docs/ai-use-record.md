@@ -6,30 +6,30 @@ Every use of an AI tool for project work. Each member adds their own rows and fi
 
 Tool: Claude Code (Anthropic), model Claude Sonnet 5.5.
 
-"Checks run in the session" are what the tool ran. "Checked by me" is for the team member to fill in.
+"Checks run in the session" are what the tool ran. "Checked by me" is for the team member to fill in. Member 1 was ill on 29 Nov 2026: entries starting "On behalf of Member 1 (ill), by Member 2" were checked and written by Member 2, not by Member 1. Empty cells are still for Member 1.
 
 | Date | Purpose | Output | Checks run in the session | Checked by me |
 | --- | --- | --- | --- | --- |
-| 2026-11-27 | Baseline and project structure | Folders, empty documents; confirmed the existing `baseline-v0` tag and `upstream` remote | Compared tag, HEAD and `upstream/main` | |
-| 2026-11-27 | Setup instructions | README section "Setup, seed and reset" | Not run at the time; run on a fresh clone later that day | |
-| 2026-11-27 | Git history | Removed an AI co-author line from one commit message, force-pushed the branch, deleted the local backup ref | Searched all refs and files for the line | |
-| 2026-11-27 | Progress summary and work division | Summary in chat; [project-guide.md](project-guide.md) | Ran the team tests; ran the setup steps on a fresh clone | |
-| 2026-11-27 | Publishing existing work | Committed and pushed two test files; updated the guide | Ran the team tests | |
-| 2026-11-28 | Coverage run and failure triage | No failures at the start: 121 tests passed | Ran line and branch coverage | |
-| 2026-11-28 | MCC tests | `test_mcc_loyalty.py`, 10 cases. The file named in the request was not found, so it was written from the code | Ran the tests; each case asserts its own condition values | |
-| 2026-11-28 | Tests for uncovered code and rule rows | `test_store_and_admin.py`, `test_void_rules.py` | Ran all unit tests: 147 passed | |
-| 2026-11-28 | Candidate defects | D1 to D4 in [test-plan.md](test-plan.md) | D1 to D3 reproduced with a temporary test; D4 is shown by an existing team test | |
-| 2026-11-28 | Scope draft | [scope.md](scope.md): workflows, requirements, business rules, roles | Compared with the source; not agreed by the team | |
-| 2026-11-28 | Coverage justification | "Unit coverage" in [test-plan.md](test-plan.md) | Branch coverage report | |
-| 2026-11-28 | MCC, MC/DC and decision tables | [mcc-mcdc.md](mcc-mcdc.md) | MCC rows match the test cases | |
-| 2026-11-28 | This record | [ai-use-record.md](ai-use-record.md) | | |
-| 2026-11-28 | Coverage scope | `.coveragerc`, scope reasons, both coverage figures | Ran all unit tests with both reports | |
-| 2026-11-28 | Account model and form branch tests | `test_account_models.py` | 162 tests passed; in-scope coverage 100% | |
-| 2026-11-28 | SonarQube analysis and triage | `sonar-project.properties`, `reports/sonar/`, [sonar-triage.md](sonar-triage.md) | Values read from the saved JSON; flagged lines read in the source | |
-| 2026-11-28 | Control flow graphs and complexity | [cfg-complexity.md](cfg-complexity.md) | Script checked counts and path independence; Sonar counting tested with a probe; diagrams not rendered | |
-| 2026-11-28 | Removing personal fields | Author and email fields removed from `reports/sonar/`, including from unpushed commits | Searched the saved JSON for email addresses | |
-| 2026-11-28 | Quality gate and two scans | `SQE-gate` on the server, scoped and whole repository results in `reports/sonar/`, [sonar-triage.md](sonar-triage.md) | Read gate conditions and results back from the API | |
-| 2026-11-28 | Accepted issue reasons and defect drafts | [sonar-triage.md](sonar-triage.md), [defects.md](defects.md) (DEF-01, DEF-02) | Read the flagged templates and styles; rendered the dashboard to confirm both defects; no screen reader check | |
+| 2026-11-27 | Baseline and project structure | Folders, empty documents; confirmed the existing `baseline-v0` tag and `upstream` remote | Compared tag, HEAD and `upstream/main` | On behalf of Member 1 (ill), by Member 2: Checked the tag points to commit 0733e72 on GitHub |
+| 2026-11-27 | Setup instructions | README section "Setup, seed and reset" | Not run at the time; run on a fresh clone later that day | On behalf of Member 1 (ill), by Member 2: Followed the steps myself on a fresh clone |
+| 2026-11-27 | Git history | Removed an AI co-author line from one commit message, force-pushed the branch, deleted the local backup ref | Searched all refs and files for the line | On behalf of Member 1 (ill), by Member 2: Checked the commit on GitHub no longer shows the line |
+| 2026-11-27 | Progress summary and work division | Summary in chat; [project-guide.md](project-guide.md) | Ran the team tests; ran the setup steps on a fresh clone | On behalf of Member 1 (ill), by Member 2: Read the guide and agreed the work division with the team |
+| 2026-11-27 | Publishing existing work | Committed and pushed two test files; updated the guide | Ran the team tests | On behalf of Member 1 (ill), by Member 2: Checked the files and the commit on GitHub |
+| 2026-11-28 | Coverage run and failure triage | No failures at the start: 121 tests passed | Ran line and branch coverage | On behalf of Member 1 (ill), by Member 2: Read the coverage report |
+| 2026-11-28 | MCC tests | `test_mcc_loyalty.py`, 10 cases. The file named in the request was not found, so it was written from the code | Ran the tests; each case asserts its own condition values | On behalf of Member 1 (ill), by Member 2: Compared the cases with the loyalty conditions in the code |
+| 2026-11-28 | Tests for uncovered code and rule rows | `test_store_and_admin.py`, `test_void_rules.py` | Ran all unit tests: 147 passed | On behalf of Member 1 (ill), by Member 2: Read the new tests and the passing run |
+| 2026-11-28 | Candidate defects | D1 to D4 in [test-plan.md](test-plan.md) | D1 to D3 reproduced with a temporary test; D4 is shown by an existing team test | On behalf of Member 1 (ill), by Member 2: Read each candidate and its input/expected/actual |
+| 2026-11-28 | Scope draft | [scope.md](scope.md): workflows, requirements, business rules, roles | Compared with the source; not agreed by the team | On behalf of Member 1 (ill), by Member 2: Reviewed the workflows, rules and roles; agreed by the team on 29 Nov |
+| 2026-11-28 | Coverage justification | "Unit coverage" in [test-plan.md](test-plan.md) | Branch coverage report | On behalf of Member 1 (ill), by Member 2: Checked the in-scope list matches `.coveragerc` |
+| 2026-11-28 | MCC, MC/DC and decision tables | [mcc-mcdc.md](mcc-mcdc.md) | MCC rows match the test cases | On behalf of Member 1 (ill), by Member 2: Checked each MC/DC pair flips only one condition |
+| 2026-11-28 | This record | [ai-use-record.md](ai-use-record.md) |  | On behalf of Member 1 (ill), by Member 2: Reviewed my rows |
+| 2026-11-28 | Coverage scope | `.coveragerc`, scope reasons, both coverage figures | Ran all unit tests with both reports | On behalf of Member 1 (ill), by Member 2: Checked both figures in the report |
+| 2026-11-28 | Account model and form branch tests | `test_account_models.py` | 162 tests passed; in-scope coverage 100% | On behalf of Member 1 (ill), by Member 2: Read the tests and the 100% report |
+| 2026-11-28 | SonarQube analysis and triage | `sonar-project.properties`, `reports/sonar/`, [sonar-triage.md](sonar-triage.md) | Values read from the saved JSON; flagged lines read in the source | On behalf of Member 1 (ill), by Member 2: Looked at the SonarQube dashboard and the triage reasons |
+| 2026-11-28 | Control flow graphs and complexity | [cfg-complexity.md](cfg-complexity.md) | Script checked counts and path independence; Sonar counting tested with a probe; diagrams not rendered | On behalf of Member 1 (ill), by Member 2: Recounted the decisions for the main function by hand |
+| 2026-11-28 | Removing personal fields | Author and email fields removed from `reports/sonar/`, including from unpushed commits | Searched the saved JSON for email addresses | On behalf of Member 1 (ill), by Member 2: Checked no email addresses remain |
+| 2026-11-28 | Quality gate and two scans | `SQE-gate` on the server, scoped and whole repository results in `reports/sonar/`, [sonar-triage.md](sonar-triage.md) | Read gate conditions and results back from the API | On behalf of Member 1 (ill), by Member 2: Checked the gate conditions on the SonarQube server |
+| 2026-11-28 | Accepted issue reasons and defect drafts | [sonar-triage.md](sonar-triage.md), [defects.md](defects.md) (DEF-01, DEF-02) | Read the flagged templates and styles; rendered the dashboard to confirm both defects; no screen reader check | On behalf of Member 1 (ill), by Member 2: Looked at the dashboard to confirm both defects |
 | 2026-11-28 | Mutation setup and custom operators | `tools/mutation/` | Operators checked against examples and compiled on the target files | |
 | 2026-11-28 | Mutation sessions | Raw results in `reports/mutation/` | Three full sessions; two earlier attempts failed on errors in the run script and produced no results | |
 | 2026-11-28 | Tests for surviving mutants | `test_mutation_gaps.py`, `tests/team/conftest.py`, lint formatting of older unit tests | Unit tests pass; flake8 passes; confirmed by the final session | |
