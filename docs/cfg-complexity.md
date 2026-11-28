@@ -2,6 +2,21 @@
 
 **To check:** compare each node with the code. The graphs were drawn by hand into a script, which computed the counts and paths.
 
+> **Checked by Member 2 on behalf of Member 1** (Member 1 was ill), 28 Nov 2026, against `transactions/services.py` on `main` (after the D1 fix, `bccb9fe`). The decision points were recounted from the code with a Python `ast` script, using this document's own rule: one node per `if`, `for`, `except` and conditional expression, with an `and`/`or` condition kept in one node.
+>
+> | Function | Decisions in code (lines on `main`) | V(G) recomputed | Documented V(G) | Result |
+> | --- | --- | --- | --- | --- |
+> | `void_sale` | 5: `if` 179, `for` 182, `if` 187, `if` 191, conditional expression 199 | **6** | 6 | Matches |
+> | `create_sale` | 18: `if` 77, 80, 83; `except` 89; `if` 98; `for` 103; `if` 105, 116, 117, 119, 121, 125; conditional expression 127; `if` 132; conditional expression 141; `for` 156; `if` 159, 164 | **19** | 19 | Matches |
+>
+> Differences found, not changed in the graphs below:
+>
+> 1. **Line numbers.** The D1 fix added 2 lines to `parse_lines`. Every line number in the node tables below is 2 lower than on `main`. For example, node 1 of `void_sale` (175–177) is now 177–179, and `create_sale` runs from line 69 to 169.
+> 2. **Counting every boolean operand** (not part of this document's rule) gives `void_sale` 9 and `create_sale` 28, or 24 without the 4 comprehension loops. These equal SonarQube's 9 and 24, which supports the explanation under [Why the cyclomatic values differ](#why-the-cyclomatic-values-differ).
+> 3. **Splitting the two compound conditions** (`net_points < 0 and …`, `tax_pct < 0 or tax_pct > 100`) into separate nodes would give 7 and 20. The document's choice of one node per condition is stated above and applied consistently.
+>
+> The graph drawings (nodes and edges) were compared with the code decision by decision. The independent paths were not re-executed.
+
 How the graphs are drawn:
 
 - One decision node for each `if`, `for`, `except` and conditional expression. A condition joined by `and` or `or` stays in one node.
