@@ -45,7 +45,7 @@
 | Question | Metric | How it is measured | Value | Interpretation |
 | --- | --- | --- | --- | --- |
 | **Q1.** How defect-prone is the in-scope server-side logic? | **Defect density** | Confirmed defects located in in-scope server-side code ÷ KLOC of that code | **6 / 1.502 KLOC = 4.0 defects/KLOC** | All six (N1–N6) are input-validation or error-reporting problems at the API boundary, not calculation errors. The pricing, stock and points logic (100% statement/branch, mutation-tested by M1) had none. The density is driven by `services.py`, `views.py` and `models.py`, where N1, N4, N5 and N6 sit in the sale entry point. |
-| **Q2.** How completely are the requirements verified? | **Requirements coverage** | From [traceability.md](traceability.md), over scope.md FR1–FR10 and BR1–BR4 (14 items) | Tested: **14 / 14 = 100%**. Passing with no open defect: **9 / 14 = 64.3%** | Every requirement has unit, API and E2E evidence, so the gap is in quality, not in testing. FR2 (N4), BR1 (N1), BR2 (N5) and BR3 (N5, N7) fail, and FR3 passes with N6 open. |
+| **Q2.** How completely are the requirements verified? | **Requirements coverage** | From [traceability.md](traceability.md), over scope.md FR1–FR10 and BR1–BR4 (14 items) | Tested: **14 / 14 = 100%**. Passing with no open defect: **10 / 14 = 71.4%**, measured on `main` after the N1 fix (`reports/api/run-after-fix.txt`). It was 9 / 14 = 64.3% before the fix | Every requirement has unit, API and E2E evidence, so the gap is in quality, not in testing. FR2 (N4), BR2 (N5) and BR3 (N5, N7) fail, and FR3 passes with N6 open. BR1 now passes after PR #11 fixed N1. |
 | **Q3.** Do fixed defects stay fixed? | **Reopen rate** | Issues with a `reopened` event ÷ closed defect issues, from GitHub issue events (#1–#19) | **0 / 4 = 0%** | No defect has been reopened. The 4 closed defects are #1 (N1, closed by PR #11) and #12–#14 (DEF-01–03, fixed in `6052421`). All were closed on 28 Nov, so the observation window is short. Recheck before submission. |
 
 **Supporting counts** (GitHub Issues labelled `defect`, 28 Nov 2026):
@@ -100,7 +100,7 @@
 
 **Notes**
 
-- **N1:** issue #1 is closed because PR #11 was merged into `main` (Member 1). The fix is not yet on `area1-malaika`, so the traceability figure (64.3%) still counts BR1 as failing there. Once the fix reaches `area1-malaika`, the expected value is 10/14 = 71.4%. That is a projection until it is measured.
+- **N1:** issue #1 was closed by PR #11 (Member 1). The fix was verified on `main` by the after-fix API run (`reports/api/run-after-fix.txt`: 138 passed, 5 xfailed, 0 failed; the N1 case passes). BR1 therefore moved to passing: 10/14 = 71.4%, measured.
 - **Label mismatch:** issue #1 still carries the label `status:open` although it is closed. The lifecycle labels should be updated when an issue closes.
 
 ---
