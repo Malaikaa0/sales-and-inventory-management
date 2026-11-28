@@ -14,11 +14,11 @@ Lead: Member 2. This is the single list of all logged defects for the Sale and V
 - P2: fix in this release if possible.
 - P3: can wait.
 
-Updated 28 Nov 2026.
+Updated 28 Nov 2026 (after the N1 fix).
 
 | ID | Issue | Summary | Severity | Priority | Status | Triage decision | Risk | Requirement | Found by |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| N1 | [#1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1) | Quantity above 100000 gets the "at least 1" message | Minor | P3 | Open, fix in PR [#11](https://github.com/Malaikaa0/sales-and-inventory-management/pull/11) (M1, as "D1") | Fix: one message per limit | PR-04 | BR1 (A4) | M2 API, generated BVA |
+| N1 | [#1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1) | Quantity above 100000 gets the "at least 1" message | Minor | P3 | **Fixed, closed** by PR [#11](https://github.com/Malaikaa0/sales-and-inventory-management/pull/11) (M1, as "D1"); verified in [run-after-fix.txt](../../reports/api/run-after-fix.txt) | Fixed: one message per limit | PR-04 | BR1 (A4) | M2 API, generated BVA |
 | N2 | [#2](https://github.com/Malaikaa0/sales-and-inventory-management/issues/2) | Purchase quantity has no upper limit (2,147,483,648 accepted) | Major | P2 | Open | Fix: `MaxValueValidator(100000)`; RCA in [rca-N2.md](rca-N2.md) | PR-01, PR-04 | A1 (protects FR2/FR6 stock) | M2 API |
 | N3 | [#3](https://github.com/Malaikaa0/sales-and-inventory-management/issues/3) | Purchase validation failure returns 200, not 4xx | Minor | P3 | Open | Deferred: HTML form pattern, no data risk | PR-04 | – (weakness) | M2 API |
 | N4 | [#4](https://github.com/Malaikaa0/sales-and-inventory-management/issues/4) | The same sale sent twice is recorded twice | Major | P2 (was P1) | Open | Fix: idempotency key; UI already blocks double click; RCA in [rca-N4.md](rca-N4.md) | PR-01 | FR2 (A3) | M2 API |
@@ -39,8 +39,8 @@ Updated 28 Nov 2026.
 | --- | --- |
 | Logged defects | 14 (8 N + 6 DEF) |
 | By severity | Major 3 (N2, N4, N7), Minor 11, Critical 0 |
-| By status | Open 10, Fixed and closed 3 (DEF-01–03), Accepted 1 (DEF-04) |
-| Open with a fix in review | 1 (N1 in PR #11) |
+| By status | Open 9, Fixed and closed 4 (N1, DEF-01–03), Accepted 1 (DEF-04) |
+| Fixed by pull request | N1 by PR #11 (merged into `main`), verified by `reports/api/run-after-fix.txt` |
 | Reopened | 0 |
 
 ## Triage of the other candidates (28 Nov 2026)

@@ -2,9 +2,11 @@
 
 Lead: Member 2. Requirement and rule IDs are those of [scope.md](scope.md) (Member 1), the group authority: FR1–FR10 and BR1–BR4. Member 2's earlier draft IDs are mapped below.
 
-Results come from these runs on 28 Nov 2026. No tests were rerun for the re-mapping.
+Results come from these runs on 28 Nov 2026.
 
-- **API:** `reports/api/run-baseline.txt`, 143 tests: 137 passed, 6 failed.
+- **API after the N1 fix (on `main`, latest):** `reports/api/run-after-fix.txt` and `results-after-fix.xml`, 143 tests on a fresh server: **138 passed, 5 xfailed** (open defects N2, N4, N5 ×3, marked strict xfail), **0 failed**. The N1 case `SALE-items[].quantity-BVA-max+d` now passes (PR #11).
+
+- **API baseline (before the fix):** `reports/api/run-baseline.txt`, 143 tests: 137 passed, 6 failed.
 - **Unit:** `python -m pytest tests/team/unit`: 162 passed (100% in-scope statement and branch coverage, Member 1).
 - **E2E and security (M3):** `reports/e2e/e2e-run.txt`, 2 Playwright tests passed. `tests/team/security`: 35 RBAC and hardening tests passed.
 - **E2E (M2 + M3 rerun):** `reports/e2e/run-m2.txt`, 20 Playwright tests on a fresh server: 18 passed, 2 failed (M2's `test_uc_m2_2_exc3_tax_out_of_range_rejected` and `test_uc_m2_2_exc5_session_expired`). Both M3 tests passed again.
@@ -48,7 +50,7 @@ Re-mapped on 28 Nov 2026:
 | FR8 | A voided sale is kept, with the time, user and reason | `test_views::test_void_flow` | `test_void` (sale still readable, status `Voided`; time, user and reason not asserted) | `m2::test_uc_m2_1_main_void_sale`, `m2::test_uc_m2_1_exc1_already_voided` (status `Voided`) | Pass (time/user/reason asserted only at unit level) | – |
 | FR9 | A sale cannot be voided twice | `test_services::test_void_restores_stock_and_cannot_repeat` | `test_void::test_second_void_rejected_and_stock_not_added_twice`, generated `VOID-reason-EP-already-voided` | `m2::test_uc_m2_1_exc1_already_voided` | Pass (W1: 302 + message, not 4xx) | – |
 | FR10 | Only an Executive or Admin can void a sale | `test_views::test_void_forbidden_for_cashier`, `test_permissions::test_role_mixins`, `test_permissions::test_has_role_matrix` | `test_void::test_cashier_cannot_void`, `test_api_coverage::test_void_confirm_page`, `test_api_coverage::test_void_anonymous_redirects_to_login` | `m3::test_e2e_void_sale_permissions_rejection_and_recovery`, `m2::test_uc_m2_1_exc2_not_a_manager`; security `test_access_matrix` | Pass | – |
-| BR1 | Boundary: 1–200 lines, quantity 1–100,000, quantity ≤ stock | `test_parse_lines::test_quantity_outside_limits_rejected`, `test_quantity_inside_limits_accepted`, `test_200_lines_ok_201_rejected`, `test_services::test_stock_boundary` | `test_sale_generated` (`items`, `items[].quantity`, `items[].id` cases), `test_sale_rules::test_oversell_boundary_*` | `m3::test_e2e_make_sale_keyboard_and_rejected_values` (quantity 100001), `m2::test_uc_m2_2_exc1_not_enough_stock` | **Fail** | [N1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1) |
+| BR1 | Boundary: 1–200 lines, quantity 1–100,000, quantity ≤ stock | `test_parse_lines::test_quantity_outside_limits_rejected`, `test_quantity_inside_limits_accepted`, `test_200_lines_ok_201_rejected`, `test_services::test_stock_boundary` | `test_sale_generated` (`items`, `items[].quantity`, `items[].id` cases), `test_sale_rules::test_oversell_boundary_*` | `m3::test_e2e_make_sale_keyboard_and_rejected_values` (quantity 100001), `m2::test_uc_m2_2_exc1_not_enough_stock` | Pass (N1 fixed by PR #11; `run-after-fix.txt`) | [N1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1), closed |
 | BR2 | Decision: redemption accepted only if enabled AND ≥ minimum AND ≤ balance AND ≤ redeemable maximum | `test_mcc_loyalty::test_redemption_mcc` (MCC/MC-DC), `test_services::test_redeem_*` (4), `test_models::test_max_redeemable` | `test_sale_rules::test_redeem_*` (4), generated `SALE-redeem_points-*` | `m2::test_uc_m2_2_alt1_redeem_points`, `m2::test_uc_m2_2_exc4_points_spent_elsewhere_rejected` | **Fail** | [N5](https://github.com/Malaikaa0/sales-and-inventory-management/issues/5) |
 | BR3 | Boundary: tax 0–100%; amount paid ≥ 0 and ≥ grand total | `test_services::test_tax_limits`, `test_services::test_amount_paid_limit` | generated `SALE-tax_percentage-*`, `SALE-amount_paid-*` (incl. total−0.01/total/total+0.01), `test_sale_rules::test_underpay_by_one_cent_rejected` | `m3::test_e2e_make_sale_keyboard_and_rejected_values`, `m2::test_uc_m2_2_exc2_amount_paid_below_total`, `m2::test_uc_m2_2_exc3_tax_out_of_range_rejected` (**fails**) | **Fail** (API and E2E) | [N5](https://github.com/Malaikaa0/sales-and-inventory-management/issues/5), [N7](https://github.com/Malaikaa0/sales-and-inventory-management/issues/8) |
 | BR4 | State change: Completed → Voided only once; needs an Executive or Admin and a reason of 1–200 characters | `test_services::test_void_restores_stock_and_cannot_repeat`, `test_void_rules::test_void_reason_length_limit`, `test_views::test_void_requires_reason` | generated `VOID-reason-*` (length BVA, EP), `test_void::test_second_void_rejected_and_stock_not_added_twice`, `test_void::test_cashier_cannot_void` | `m3::test_e2e_void_sale_permissions_rejection_and_recovery`, `m2::test_uc_m2_1_exc1_already_voided`, `m2::test_uc_m2_1_exc2_not_a_manager`, `m2::test_uc_m2_1_exc3_reason_blank_or_too_long` | Pass | – |
@@ -65,7 +67,7 @@ Re-mapped on 28 Nov 2026:
 | --- | --- | --- | --- | --- |
 | A1 | Purchase quantity at most 100000 (protects `Item.quantity`) | `test_purchase::test_purchase_above_int32_rejected_N2` | **Fail** | [N2](https://github.com/Malaikaa0/sales-and-inventory-management/issues/2) |
 | A3 | The same sale sent twice records one sale | `test_repeats::test_same_sale_posted_twice_records_one_sale` | **Fail** | [N4](https://github.com/Malaikaa0/sales-and-inventory-management/issues/4) |
-| A4 | A quantity above the maximum gets a message naming the limit | generated `SALE-items[].quantity-BVA-max+d` | **Fail** | [N1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1) |
+| A4 | A quantity above the maximum gets a message naming the limit | generated `SALE-items[].quantity-BVA-max+d` | Pass (after PR #11) | [N1](https://github.com/Malaikaa0/sales-and-inventory-management/issues/1), closed |
 | A5 | Booleans are rejected for number fields | generated `*-EP-wrong-type-bool-false` (3) | **Fail** | [N5](https://github.com/Malaikaa0/sales-and-inventory-management/issues/5) |
 
 [N3](https://github.com/Malaikaa0/sales-and-inventory-management/issues/3) (a purchase form failure returns 200) is an observed weakness with no requirement attached. It is recorded by `test_purchase::test_purchase_validation_failure_returns_200_N3`.
@@ -77,5 +79,5 @@ Re-mapped on 28 Nov 2026:
 | Requirements and rules (FR1–FR10, BR1–BR4) | 14 |
 | Covered by at least one test | 14 / 14 = **100%** |
 | Covered by unit, API and E2E tests | 14 / 14 = 100% |
-| Passing with no open defect | 9 / 14 = **64%** (FR2, BR1, BR2 and BR3 fail; FR3 passes with [N6](https://github.com/Malaikaa0/sales-and-inventory-management/issues/6) open) |
+| Passing with no open defect | **10 / 14 = 71.4%** after the N1 fix (FR2, BR2 and BR3 fail; FR3 passes with [N6](https://github.com/Malaikaa0/sales-and-inventory-management/issues/6) open). Before the fix: 9 / 14 = 64.3% |
 | Roles check (not counted in the 14) | Fails E2E (N8) |

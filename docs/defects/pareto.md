@@ -22,7 +22,7 @@ The chart is [`reports/api/pareto.png`](../../reports/api/pareto.png). To regene
 | N7 | Input validation | Major / P2 | Open | Out-of-range tax silently clamped by the till instead of rejected |
 | N5 | Input validation | Minor / P3 | Open | `false` accepted as 0 (wrong type not rejected) |
 | N6 | Input validation | Minor / P3 | Open | No upper bound on item ids, leading to a 500 |
-| N1 | Error reporting | Minor / P3 | Open (fix in PR #11) | Correct rejection, wrong message |
+| N1 | Error reporting | Minor / P3 | Fixed (PR #11) | Correct rejection, wrong message |
 | N3 | Error reporting | Minor / P3 | Open (deferred) | Correct rejection, but 200 instead of 4xx |
 | N8 | Error reporting | Minor / P3 | Open | Ended session shown as "Unexpected server response." |
 | N4 | Idempotency / repeats | Major / P2 | Open | Repeated request creates a second sale |
@@ -47,7 +47,7 @@ The chart is [`reports/api/pareto.png`](../../reports/api/pareto.png). To regene
   - The shared rule is: every numeric input has a type check, a minimum and a maximum, on both the server and the till.
   - The till must show an error, not change the value silently.
   - This is preventive action 1 in [rca-N2.md](rca-N2.md).
-- **Error reporting** defects do not corrupt data (N1, N3, N8). N1 is already being fixed in PR #11, and one review of error paths would cover the other two.
+- **Error reporting** defects do not corrupt data (N1, N3, N8). N1 is fixed (PR #11, verified in `reports/api/run-after-fix.txt`), and one review of error paths would cover the other two.
 - **Fix order** is set by severity and risk, not by count:
   1. N4 and the input validation rule (the Major defects: PR-01, PR-02).
   2. Error reporting.
