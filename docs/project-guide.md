@@ -175,9 +175,9 @@ Marks are the group marks from the rubric. The 20 viva marks are individual.
 - [ ] Scope document: two workflows, at least 8 requirements (3 or more per workflow), 4 business rules, 2 roles (drafted, to be agreed)
 - [x] Unit tests: in-scope statement and branch coverage 100%
 - [x] MCC table and MC/DC pairs for the critical module
-- [x] SonarQube metrics, control flow graph and cyclomatic complexity (screenshots and own check pending)
+- [x] SonarQube metrics, control flow graph and cyclomatic complexity. Screenshots are in [reports/sonar/screenshots](../reports/sonar/screenshots/README.md). CFG and V(G) were checked against the code (6 and 19 confirmed, line numbers now +2) by **Member 2 on behalf of Member 1**, 28 Nov; see [cfg-complexity.md](cfg-complexity.md)
 - [x] Mutation testing: 2 custom operators, surviving mutants analysed ([mutation.md](mutation.md))
-- [ ] CI quality gate, one fix pull request, one blocked pull request (opened and checked; merging and branch protection pending)
+- [ ] CI quality gate, one fix pull request, one blocked pull request. Gate on `main` since #10 (no `continue-on-error`). Fix PR #11 went red (`e2d1f1d`) then green (`bccb9fe`) and is merged. The blocked PR #17 is open and its checks were re-running on 28 Nov. Branch protection could not be read with write access (API 404). Status checked by **Member 2 on behalf of Member 1**; Member 1 to confirm protection and #17's final result
 
 ### Member 2: API testing and data generation (31 marks)
 
