@@ -115,17 +115,19 @@ Hours. E = (O + 4M + P) / 6. Actual is filled in on Sunday. (Member 3 estimates 
 
 | Task | O | M | P | E | Actual |
 | --- | --- | --- | --- | --- | --- |
-| OpenAPI specification | 1.5 | 3 | 5 | 3.08 | |
-| Generator (EP + 3-point BVA) | 2 | 4 | 7 | 4.17 | |
-| Regeneration demo (two constraints) | 0.5 | 1 | 2 | 1.08 | |
-| API and integration tests | 4 | 7 | 12 | 7.33 | |
-| Defects: rerun, log, triage | 1 | 2 | 4 | 2.17 | |
-| RCA for 2 major defects + Pareto chart | 1.5 | 3 | 5 | 3.08 | |
-| API coverage measurement | 0.5 | 1.5 | 3 | 1.58 | |
-| Test plan | 1 | 2 | 3.5 | 2.08 | |
-| Traceability matrix | 1 | 2 | 4 | 2.17 | |
-| Two use cases + Playwright automation | 3 | 5 | 9 | 5.33 | |
-| **Total** | **16** | **30.5** | **54.5** | **32.08** | |
+| OpenAPI specification | 1.5 | 3 | 5 | 3.08 | 0.75 |
+| Generator (EP + 3-point BVA) | 2 | 4 | 7 | 4.17 | 1.25 |
+| Regeneration demo (two constraints) | 0.5 | 1 | 2 | 1.08 | 0.6 |
+| API and integration tests | 4 | 7 | 12 | 7.33 | 2.5 |
+| Defects: rerun, log, triage | 1 | 2 | 4 | 2.17 | 1.25 |
+| RCA for 2 major defects + Pareto chart | 1.5 | 3 | 5 | 3.08 | 0.75 |
+| API coverage measurement | 0.5 | 1.5 | 3 | 1.58 | 0.5 |
+| Test plan | 1 | 2 | 3.5 | 2.08 | 0.5 |
+| Traceability matrix | 1 | 2 | 4 | 2.17 | 0.75 |
+| Two use cases + Playwright automation | 3 | 5 | 9 | 5.33 | 1.5 |
+| **Total** | **16** | **30.5** | **54.5** | **32.08** | **10.35** |
+
+Actual effort is well below the estimate because the work was done with AI assistance (Claude Code). See [ai-use-record.md](ai-use-record.md).
 
 ## 10. Unit coverage (Member 1)
 
