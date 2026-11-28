@@ -1,9 +1,10 @@
-
 # Role-Based Access Control (RBAC) Matrix
 
 **Owner:** Member 3  
 **Source of truth:** `accounts/permissions.py`, `accounts/middleware.py`, `InventoryMS/middleware.py`, and URL configurations across `store`, `transactions`, `accounts`, `invoice`, `bills`.  
-**Automated verification:** [tests/team/security/test_access_matrix.py](../tests/team/security/test_access_matrix.py)
+**Automated verification:**
+- Django client RBAC, CSRF, header & lockout checks (35 tests): [tests/team/security/test_access_matrix.py](../tests/team/security/test_access_matrix.py)
+- Playwright real-browser RBAC checks (6 tests): [tests/team/security/test_playwright_access.py](../tests/team/security/test_playwright_access.py)
 
 ## Roles & Account States
 
@@ -44,10 +45,13 @@
 
 *\*Valid JSON payload returns `200`; invalid JSON payload returns `400`.*
 
-## Security Controls Verified
+## Automated Playwright Browser Access Checks (6 Decisions)
 
-1. **Role & Capability Enforcement:** All business endpoints enforce `RoleRequiredMixin`, `ManagerRequiredMixin`, `Staff*RequiredMixin`, `@role_required(...)`, or `@capability_required(...)` (`FR10`, `BR4`).
-2. **Immediate Revocation (`ActiveProfileMiddleware`):** Pending or deactivated staff profiles cannot reuse an existing authenticated session.
-3. **CSRF & Cookie Hardening:** `SESSION_COOKIE_HTTPONLY = True`, `CSRF_COOKIE_HTTPONLY = True`, and `CsrfViewMiddleware` active on state-changing POST requests (`new-sale`, `void`, `approve`).
-4. **Browser Security Headers (`SecurityHeadersMiddleware`):** Enforces `Content-Security-Policy`, `Permissions-Policy`, `Cross-Origin-Embedder-Policy`, `Cross-Origin-Resource-Policy`, and `X-Frame-Options`.
-5. **Login Throttling:** `LOGIN_MAX_ATTEMPTS` locks repeated invalid login attempts for a username/IP pair (`LOGIN_LOCKOUT_SECONDS`).
+| Check # | Role | Action / URL | Expected | Observed | Test & Evidence |
+| --- | --- | --- | --- | --- | --- |
+| **PW-AC-1** | Anonymous | Navigate to `/transactions/new-sale/` | Redirect (`302`) to `/accounts/login/` | Redirected to `/accounts/login/` (`Sign in`) | `test_pw_access_anonymous_denied_pos_redirects_to_login` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |
+| **PW-AC-2** | Operative (`cashier`) | Open `/transactions/new-sale/` till | Allowed (`200`), POS form & `#submit-btn` visible | `200`, `New sale` rendered | `test_pw_access_cashier_allowed_dashboard_and_pos_till` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |
+| **PW-AC-3** | Operative (`cashier`) | View `/transactions/sale/1/` and open `/transactions/sale/1/void/` | Void button hidden; direct URL denied (`403`) | `0` Void links; `403 You do not have access to this page` | `test_pw_access_cashier_denied_void_sale_403` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |
+| **PW-AC-4** | Operative (`cashier`) | Open `/transactions/purchases/` and `/transactions/sales/export/` | Denied (`403`) on both | `403` on `/purchases/` and `/sales/export/` | `test_pw_access_cashier_denied_purchases_and_sales_export_403` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |
+| **PW-AC-5** | Executive (`manager`) | Open `/transactions/purchases/` and `/transactions/sale/<pk>/void/` | Allowed (`200`), forms rendered | `200` on `/purchases/` and `200` on `/void/` (`#id_reason` visible) | `test_pw_access_manager_allowed_void_page_and_purchases` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |
+| **PW-AC-6** | Executive (`manager`) | Open Admin-only `/accounts/profiles/` | Denied (`403`) | `403 You do not have access to this page` | `test_pw_access_manager_denied_staff_directory_403` ([e2e-run.txt](../reports/e2e/e2e-run.txt)) |

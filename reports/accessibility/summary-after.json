@@ -125,12 +125,34 @@
         }
       ]
     },
+    "void-sale": {
+      "url": "/transactions/sale/115/void/",
+      "violations_count": 0,
+      "passes_count": 29,
+      "incomplete_count": 0,
+      "violations": []
+    },
     "sales-list": {
       "url": "/transactions/sales/",
-      "violations_count": 1,
+      "violations_count": 2,
       "passes_count": 38,
       "incomplete_count": 1,
       "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "nodes": [
+            {
+              "target": [
+                ".export-format"
+              ],
+              "html": "<span class=\"export-format\">XLSX</span>",
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.86 (foreground color: #738178, background color: #f7f9f7, font size: 7.3pt (9.76px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        },
         {
           "id": "empty-table-header",
           "impact": "minor",
@@ -150,24 +172,74 @@
     }
   },
   "lighthouse": {
-    "scores": {
-      "performance": {
-        "title": "Performance",
-        "score": 99
+    "dashboard": {
+      "scores": {
+        "performance": {
+          "title": "Performance",
+          "score": 96
+        },
+        "accessibility": {
+          "title": "Accessibility",
+          "score": 100
+        },
+        "best-practices": {
+          "title": "Best Practices",
+          "score": 100
+        },
+        "seo": {
+          "title": "SEO",
+          "score": 90
+        }
       },
-      "accessibility": {
-        "title": "Accessibility",
-        "score": 100
-      },
-      "best-practices": {
-        "title": "Best Practices",
-        "score": 100
-      },
-      "seo": {
-        "title": "SEO",
-        "score": 90
-      }
+      "failing_accessibility_audits": []
     },
-    "failing_accessibility_audits": []
+    "new-sale": {
+      "scores": {
+        "performance": {
+          "title": "Performance",
+          "score": 99
+        },
+        "accessibility": {
+          "title": "Accessibility",
+          "score": 96
+        },
+        "best-practices": {
+          "title": "Best Practices",
+          "score": 100
+        },
+        "seo": {
+          "title": "SEO",
+          "score": 90
+        }
+      },
+      "failing_accessibility_audits": [
+        {
+          "id": "color-contrast",
+          "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+          "score": 0
+        }
+      ]
+    },
+    "void-sale": {
+      "scores": {
+        "performance": {
+          "title": "Performance",
+          "score": 98
+        },
+        "accessibility": {
+          "title": "Accessibility",
+          "score": 100
+        },
+        "best-practices": {
+          "title": "Best Practices",
+          "score": 100
+        },
+        "seo": {
+          "title": "SEO",
+          "score": 90
+        }
+      },
+      "failing_accessibility_audits": []
+    }
   }
 }

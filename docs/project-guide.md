@@ -161,8 +161,8 @@ Our tests go in `tests/team/`. Upstream tests earn no marks.
 | RCA and Pareto | Done: [rca-N2.md](defects/rca-N2.md), [rca-N4.md](defects/rca-N4.md), [pareto.md](defects/pareto.md) |
 | Test plan and three-point estimates | Done: [test-plan.md](test-plan.md) (M2 actual hours pending) |
 | Traceability | Done: [traceability.md](traceability.md), 12/12 requirements covered |
-| Risk register & exit criteria | Done: [risk-register.md](risk-register.md) (M3) |
-| Member 3 E2E, a11y, security, perf & reports | Done: [member-3.md](member-3.md), [accessibility-report.md](accessibility-report.md), [security-report.md](security-report.md), [performance-report.md](performance-report.md), [weekly-progress.md](weekly-progress.md), [test-completion-report.md](test-completion-report.md) |
+| Risk register & exit criteria | Done: [risk-register.md](risk-register.md) (5×5 scale, [matrix PNG](../reports/risk-matrix-5x5.png), numeric exit criteria `EC-1`–`EC-5`) |
+| Member 3 E2E, a11y, security, perf & reports | Done: 12 UC-M3 E2E + 6 Playwright RBAC + 35 Django security tests; 3-screen Lighthouse/axe (Dashboard `95→100`); ZAP-via-Playwright; 4×65s k6 runs + recovery; [test-completion-report.md](test-completion-report.md) |
 | AI-use record | Updated by Member 1, Member 2, and Member 3: [ai-use-record.md](ai-use-record.md) |
 
 ## 5. Work division
