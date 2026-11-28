@@ -18,7 +18,7 @@ The upstream tests are no longer run: they earn no marks.
 | Threshold | Value | Reason |
 | --- | --- | --- |
 | In-scope statement coverage | 100% | Measured 100%. The assignment asks for full statement coverage of business logic |
-| In-scope branch coverage | 99% | Measured 100%. One branch of slack: 1 of 120 missed is 99.17% |
+| In-scope branch coverage | 99% | Measured 100%. One branch of slack: 1 of 122 missed is 99.18% |
 | Bugs, vulnerabilities (analysed folders, after the suppressions below) | 0 | A known bug or vulnerability should block a release until fixed or formally triaged |
 | Sonar coverage | at least 90% | Floor for the same files; the stricter figure is checked by the test job |
 | Duplicated lines | at most 3% | SonarQube's usual limit; measured 0% |
@@ -92,6 +92,10 @@ To set it up: **Settings > Branches > Add branch ruleset** (or classic protectio
 A check name appears in the list only after it has run once. Also enable workflows under the **Actions** tab, since this is a fork; scheduled runs on forks need enabling there too.
 
 Turn protection on after the first pull request has run, so that the check names can be selected.
+
+## Deployment
+
+The CI pipeline has no deployment step, so there is no deployment for it to block. No workflow publishes or releases the application: deployment is manual and separate from CI, using the `Dockerfile` or the Terraform modules ([README](../README.md#ci-and-deployment)). The checks therefore block merges only, and do not control what someone deploys by hand.
 
 ## Evidence
 
